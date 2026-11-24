@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高中语文题库</title>
+<style>
+:root{--c:#8a3b12;--c2:#b5581f;--bg:#f7f4ef;--line:#e2dbd0;--muted:#7a7268;--ok:#2f7d4a;--warn:#b26b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:var(--bg);color:#2b2620;font-size:14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 11px;color:#2b2620}
+button:hover{border-color:var(--c2)}
+button.pri{background:var(--c);color:#fff;border-color:var(--c)}
+button.pri:hover{background:var(--c2)}
+button.small{padding:2px 8px;font-size:12px}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;width:100%}
+textarea{resize:vertical;line-height:1.6}
+label.f{display:block;margin:8px 0}
+label.f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:8px 18px}
+header h1{font-size:17px;margin:0;color:var(--c);white-space:nowrap}
+nav{display:flex;gap:4px}
+nav button{border:none;background:none;padding:7px 12px}
+nav button.on{background:var(--bg);color:var(--c);font-weight:600}
+#saveStatus{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+#saveStatus .ok{color:var(--ok)} #saveStatus .warn{color:var(--warn)} #saveStatus .bad{color:var(--bad)}
+#banner:empty{display:none}
+#banner{background:#fff6e5;border-bottom:1px solid #f0d9a8;padding:8px 18px;font-size:13px}
+main{padding:16px 18px;max-width:1400px;margin:0 auto}
+.bank{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+aside.panel{position:sticky;top:64px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:calc(100vh - 80px);overflow:auto}
+.panel h3{font-size:13px;margin:14px 0 6px;color:var(--muted);font-weight:600}
+.panel h3:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#f1ece4;color:#5b5147;border:1px solid transparent;cursor:pointer;user-select:none}
+.chip.on{background:var(--c);color:#fff}
+.chip small{opacity:.7;margin-left:2px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:#f6eadf;color:var(--c);margin:0 4px 2px 0}
+.typebtns button{display:block;width:100%;text-align:left;margin-bottom:4px}
+.typebtns button.on{border-color:var(--c);color:var(--c);font-weight:600}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input{max-width:420px}
+.count{color:var(--muted);font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.card-h{display:flex;gap:10px;align-items:flex-start}
+.card-h .t{flex:1}
+.card-h .t b{font-size:15px}
+.badge{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;background:var(--c);color:#fff;margin-right:6px;vertical-align:1px}
+.badge.essay{background:#3b5f8a}
+.meta{color:var(--muted);font-size:12px;margin-top:3px}
+.acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.poem{font-family:"Songti SC","SimSun","Noto Serif CJK SC",serif;background:#fbf9f5;border-radius:8px;padding:8px 12px;margin:10px 0;line-height:1.9;font-size:14px}
+.poem .pt{font-weight:bold}
+.poem .note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:4px}
+.sub{border-top:1px dashed var(--line);padding:8px 0;display:flex;gap:10px}
+.sub.hit{background:#fff8e8;margin:0 -8px;padding:8px}
+.sub .n{color:var(--c);font-weight:600;white-space:nowrap}
+.sub .body{flex:1}
+.sub .opts{color:#4b443c;font-size:13px;margin-top:3px}
+.ansbox{background:#f3f7f2;border-radius:6px;padding:6px 10px;margin-top:6px;font-size:13px;line-height:1.7}
+.ansbox b{color:var(--ok)}
+.essay-mat{background:#f6f8fb;border-radius:8px;padding:8px 12px;margin:10px 0;line-height:1.8;white-space:pre-wrap}
+.hidden{display:none!important}
+.empty{text-align:center;color:var(--muted);padding:40px}
+mark{background:#ffe38a;padding:0 1px}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(40,30,20,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 10px}
+.modal-box{background:#fff;border-radius:12px;width:min(920px,100%);padding:18px 22px}
+.modal-box h2{margin:0 0 10px;font-size:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:6px 12px 10px}
+legend{font-weight:600;color:var(--c);padding:0 6px}
+.sticky-foot{position:sticky;bottom:-30px;background:#fff;padding:12px 0 4px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);margin-top:10px}
+.hint{font-size:12px;color:var(--muted)}
+/* paper */
+.paperwrap{display:grid;grid-template-columns:420px 1fr;gap:16px;align-items:start}
+.pblock{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.pblock .ph{display:flex;gap:6px;align-items:center}
+.pblock .ph .t{flex:1;font-weight:600}
+.psub{display:flex;gap:6px;align-items:center;padding:4px 0 4px 10px;border-top:1px dashed var(--line);font-size:13px}
+.psub .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psub .n{color:var(--c);font-weight:600;min-width:26px}
+.preview{background:#fff;border:1px solid var(--line);border-radius:10px;padding:30px 40px;min-height:400px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;border-radius:0}
+.seg button.on{background:var(--c);color:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:14px;line-height:1.75}
+.box h2{font-size:16px;margin:0 0 8px;color:var(--c)}
+.box p{margin:6px 0}
+code,pre{font-family:Consolas,Menlo,monospace;font-size:12px}
+pre{background:#f6f3ee;padding:10px;border-radius:6px;overflow:auto;white-space:pre-wrap}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b2620;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:.95}
+/* 试卷样式（预览、打印、Word 共用） */
+.doc{font-family:"SimSun","宋体","Songti SC","Noto Serif CJK SC",serif;font-size:10.5pt;line-height:1.75;color:#000}
+.doc h1{font-family:"SimHei","黑体","Heiti SC",sans-serif;font-size:16pt;text-align:center;margin:0 0 4pt}
+.doc .sub-title{text-align:center;font-size:10.5pt;margin:0 0 4pt}
+.doc .info{text-align:center;font-size:10.5pt;margin:0 0 12pt}
+.doc p{margin:0 0 3pt}
+.doc .intro{font-weight:bold;margin-top:10pt}
+.doc .pt{text-align:center;font-weight:bold;margin-top:6pt}
+.doc .pa{text-align:center;font-size:9pt}
+.doc .pl{text-align:center;font-family:"KaiTi","楷体","Kaiti SC",serif;font-size:11pt}
+.doc .note{font-size:9pt;margin-top:4pt}
+.doc .q{margin-top:6pt}
+.doc .opt{text-indent:2em}
+.doc .mat{text-indent:2em}
+.doc .ans{color:#9b2c00;font-size:10pt}
+.doc .space{height:56pt}
+</style>
+</head>
+<body>
+<header>
+  <h1>高中语文题库</h1>
+  <nav id="nav">
+    <button data-view="bank">题库</button>
+    <button data-view="paper">组卷 <span id="paperCount"></span></button>
+    <button data-view="data">保存 · 备份 · 导入</button>
+    <button data-view="help">使用说明</button>
+  </nav>
+  <div id="saveStatus"></div>
+</header>
+<div id="banner"></div>
+<main id="app"></main>
+<div id="modal" class="hidden"><div class="modal-box" id="modalBox"></div></div>
+<div id="toast"></div>
+<input type="file" id="fileInput" class="hidden">
+
+<script>
+"use strict";
+/* =========================================================
+   基础工具
+   ========================================================= */
+const STORE_KEY = 'yuwen-tiku-data';
+const SCHEMA = 1;
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br = s => esc(String(s ?? '').trim()).replace(/\n/g, '<br>');
+const splitTags = s => Array.from(new Set(String(s || '').split(/[,，、;；\s]+/).map(t => t.trim()).filter(Boolean)));
+const clone = o => JSON.parse(JSON.stringify(o));
+const LETTERS = 'ABCDEFGH';
+const fmtTime = t => { const d = new Date(t); return d.toLocaleString('zh-CN', {hour12:false}); };
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
+function hl(text, kws) { // 转义 + 高亮关键词
+  let h = esc(text);
+  for (const k of kws) if (k) h = h.split(esc(k)).join('<mark>' + esc(k) + '</mark>');
+  return h;
+}
+function download(name, content, mime) {
+  const blob = content instanceof Blob ? content : new Blob([content], {type: mime});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function parseOptions(text) {
+  return String(text || '').split('\n').map(l => l.trim()).filter(Boolean)
+    .map(l => l.replace(/^[A-HＡ-Ｈa-h]\s*[\.．、:：\)）]\s*/, ''));
+}
+
+/* =========================================================
+   题型注册表
+   以后增加“文言文”“现代文阅读”时，在 TYPES 里加一项即可：
+   提供 blank / normalize / title / searchText / card / editor / paper / items
+   ========================================================= */
+function blankSub() { return {id: uid(), number: '', stem: '', options: [], answer: '', analysis: '', tags: [], score: ''}; }
+function normSub(s) {
+  s = Object.assign(blankSub(), s || {});
+  s.id = s.id || uid();
+  s.options = Array.isArray(s.options) ? s.options.map(String) : parseOptions(s.options);
+  s.tags = Array.isArray(s.tags) ? s.tags : splitTags(s.tags);
+  return s;
+}
+function normBase(q) {
+  q.id = q.id || uid();
+  q.meta = Object.assign({year: '', region: '', paper: '', number: ''}, q.meta || {});
+  q.tags = Array.isArray(q.tags) ? q.tags : splitTags(q.tags);
+  q.created = q.created || Date.now();
+  q.updated = q.updated || q.created;
+  return q;
+}
+function metaLine(q) {
+  const m = q.meta, parts = [m.year && m.year + '年', m.region, m.paper, m.number && '原第' + m.number + '题'].filter(Boolean);
+  return parts.join(' · ');
+}
+
+const TYPES = {
+  poetry: {
+    label: '古代诗歌鉴赏', short: '诗歌', cls: '', hasSubs: true,
+    blank() { return {type: 'poetry', poems: [{title: '', author: '', dynasty: '', text: ''}], notes: '', meta: {}, tags: [], subs: [blankSub()]}; },
+    normalize(q) {
+      q.poems = (q.poems && q.poems.length ? q.poems : [{}]).map(p => Object.assign({title: '', author: '', dynasty: '', text: ''}, p));
+      q.notes = q.notes || '';
+      q.subs = (q.subs || []).map(normSub);
+      return q;
+    },
+    title(q) { return q.poems.map(p => `《${p.title || '未命名'}》${p.author ? ' ' + p.author : ''}`).join(' ／ '); },
+    searchText(q) { return [q.poems.map(p => [p.title, p.author, p.dynasty, p.text].join(' ')).join(' '), q.notes, q.subs.map(s => s.stem + ' ' + s.options.join(' ')).join(' ')].join(' '); },
+    items(q) { return q.subs.map(s => s.id); },
+    card(q, ctx) {
+      const poems = q.poems.map(p => `<div class="pt">《${hl(p.title, ctx.kws)}》 <span style="font-weight:normal">${hl([p.dynasty && '〔' + p.dynasty + '〕', p.author].filter(Boolean).join(''), ctx.kws)}</span></div><div>${hl(p.text, ctx.kws).replace(/\n/g, '<br>')}</div>`).join('<div style="height:6px"></div>');
+      const subs = q.subs.map((s, i) => {
+        const inP = ctx.inPaper(q.id, s.id);
+        return `<div class="sub ${ctx.subHit(q, s) ? 'hit' : ''}">
+          <div class="n">小题${i + 1}</div>
+          <div class="body">${hl(s.stem, ctx.kws).replace(/\n/g, '<br>')}${s.score ? `（${esc(s.score)}分）` : ''}
+            ${s.options.length ? `<div class="opts">${s.options.map((o, k) => `${LETTERS[k]}．${hl(o, ctx.kws)}`).join('<br>')}</div>` : ''}
+            <div>${s.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${s.number ? `<span class="hint">原第${esc(s.number)}题</span>` : ''}</div>
+            <div class="ansbox ${ctx.showAns ? '' : 'hidden'}"><b>答案：</b>${br(s.answer) || '（未填）'}<br><b>解析：</b>${br(s.analysis) || '（未填）'}</div>
+          </div>
+          <div><button class="small ${inP ? '' : 'pri'}" data-act="toggleSub" data-q="${q.id}" data-s="${s.id}">${inP ? '✓ 已选（点此移出）' : '＋ 加入组卷'}</button></div>
+        </div>`;
+      }).join('');
+      return `<div class="poem">${poems}${q.notes ? `<div class="note">【注】${br(q.notes)}</div>` : ''}</div>${subs || '<div class="hint">还没有小题，点“编辑”添加。</div>'}`;
+    },
+    editor(q) {
+      const poems = q.poems.map((p, i) => `<fieldset><legend>诗歌 ${i + 1}${q.poems.length > 1 ? ` <button type="button" class="small danger" data-ed="delPoem" data-i="${i}">删除这首</button>` : ''}</legend>
+        <div class="grid4">${fld('标题', `poems.${i}.title`, p.title)}${fld('作者', `poems.${i}.author`, p.author)}${fld('朝代', `poems.${i}.dynasty`, p.dynasty)}<div></div></div>
+        ${fld('诗文（一行一句或一联）', `poems.${i}.text`, p.text, {rows: 5})}</fieldset>`).join('');
+      const subs = q.subs.map((s, i) => `<fieldset><legend>小题 ${i + 1}
+          <button type="button" class="small" data-ed="upSub" data-i="${i}" ${i ? '' : 'disabled'}>上移</button>
+          <button type="button" class="small" data-ed="downSub" data-i="${i}" ${i < q.subs.length - 1 ? '' : 'disabled'}>下移</button>
+          <button type="button" class="small danger" data-ed="delSub" data-i="${i}">删除</button></legend>
+        ${fld('题干', `subs.${i}.stem`, s.stem, {rows: 2})}
+        ${fld('选项（选择题一行一个，可带或不带 A. 前缀；简答题留空）', `subs.${i}.options`, s.options.map((o, k) => LETTERS[k] + '. ' + o).join('\n'), {rows: 4, kind: 'options'})}
+        <div class="grid2">${fld('答案', `subs.${i}.answer`, s.answer, {rows: 2})}${fld('解析', `subs.${i}.analysis`, s.analysis, {rows: 2})}</div>
+        <div class="grid4">${fld('考点（用、或逗号分隔）', `subs.${i}.tags`, s.tags.join('、'), {kind: 'tags'})}${fld('分值', `subs.${i}.score`, s.score)}${fld('原题号', `subs.${i}.number`, s.number)}<div></div></div>
+      </fieldset>`).join('');
+      return `${poems}<button type="button" data-ed="addPoem">＋ 再加一首（比较阅读）</button>
+        ${fld('注释', 'notes', q.notes, {rows: 2})}
+        ${metaFields(q)}
+        <h3 style="margin:16px 0 0">小题</h3>${subs}<button type="button" data-ed="addSub">＋ 添加小题</button>`;
+    },
+    editorAction(q, act, i) {
+      if (act === 'addPoem') q.poems.push({title: '', author: '', dynasty: '', text: ''});
+      if (act === 'delPoem') q.poems.splice(i, 1);
+      if (act === 'addSub') q.subs.push(blankSub());
+      if (act === 'delSub') q.subs.splice(i, 1);
+      if (act === 'upSub' && i > 0) [q.subs[i - 1], q.subs[i]] = [q.subs[i], q.subs[i - 1]];
+      if (act === 'downSub' && i < q.subs.length - 1) [q.subs[i + 1], q.subs[i]] = [q.subs[i], q.subs[i + 1]];
+    },
+    paper(q, block, next, mode) {
+      const subs = block.subs.map(id => q.subs.find(s => s.id === id)).filter(Boolean);
+      if (!subs.length) return '';
+      const nums = subs.map(() => next());
+      const range = nums.length > 1 ? `${nums[0]}～${nums[nums.length - 1]}题` : `第${nums[0]}题`;
+      const which = q.poems.length === 1 ? '这首诗歌' : q.poems.length === 2 ? '两首诗歌' : '几首诗歌';
+      let h = `<p class="intro">阅读下面${which}，完成${range}。</p>`;
+      for (const p of q.poems) {
+        h += `<p class="pt">${esc(p.title)}</p>`;
+        if (p.author || p.dynasty) h += `<p class="pa">${p.dynasty ? '〔' + esc(p.dynasty) + '〕' : ''}${esc(p.author)}</p>`;
+        h += String(p.text).split('\n').map(l => l.trim()).filter(Boolean).map(l => `<p class="pl">${esc(l)}</p>`).join('');
+      }
+      if (q.notes.trim()) h += `<p class="note">【注】${br(q.notes)}</p>`;
+      subs.forEach((s, k) => {
+        h += `<p class="q">${nums[k]}．${br(s.stem)}${s.score ? `（${esc(s.score)}分）` : ''}</p>`;
+        h += s.options.map((o, j) => `<p class="opt">${LETTERS[j]}．${esc(o)}</p>`).join('');
+        if (mode === 'teacher') {
+          h += `<p class="ans"><b>【答案】</b>${br(s.answer) || '略'}</p>`;
+          if (s.analysis.trim()) h += `<p class="ans"><b>【解析】</b>${br(s.analysis)}</p>`;
+        } else if (!s.options.length) h += `<p class="space">&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>`;
+      });
+      return h;
+    },
+    score(q, block) { return block.subs.map(id => q.subs.find(s => s.id === id)).filter(Boolean).reduce((a, s) => a + (parseFloat(s.score) || 0), 0); }
+  },
+
+  essay: {
+    label: '议论文写作', short: '作文', cls: 'essay', hasSubs: false,
+    blank() { return {type: 'essay', title: '', material: '', task: '', requirements: '要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于800字。', analysis: '', ideas: '', sample: '', score: '60', meta: {}, tags: []}; },
+    normalize(q) { for (const k of ['title', 'material', 'task', 'requirements', 'analysis', 'ideas', 'sample', 'score']) q[k] = q[k] == null ? '' : String(q[k]); return q; },
+    title(q) { return q.title || (q.material.slice(0, 18) + '…'); },
+    searchText(q) { return [q.title, q.material, q.task, q.requirements, q.ideas].join(' '); },
+    items(q) { return []; },
+    card(q, ctx) {
+      const inP = ctx.inPaper(q.id);
+      return `<div class="essay-mat">${hl(q.material, ctx.kws)}</div>
+        ${q.task ? `<div><b>写作任务：</b>${hl(q.task, ctx.kws)}</div>` : ''}
+        ${q.requirements ? `<div class="hint" style="margin-top:4px">${esc(q.requirements)}</div>` : ''}
+        <div class="ansbox ${ctx.showAns ? '' : 'hidden'}">
+          <b>审题分析：</b>${br(q.analysis) || '（未填）'}<br><b>参考立意：</b>${br(q.ideas) || '（未填）'}
+          ${q.sample ? `<br><b>范文：</b><br>${br(q.sample)}` : ''}</div>
+        <div style="margin-top:8px"><button class="small ${inP ? '' : 'pri'}" data-act="toggleSub" data-q="${q.id}">${inP ? '✓ 已选（点此移出）' : '＋ 加入组卷'}</button></div>`;
+    },
+    editor(q) {
+      return `${fld('简称（方便查找，可不填，例如“快与慢”）', 'title', q.title)}
+        ${fld('材料', 'material', q.material, {rows: 6})}
+        ${fld('写作任务', 'task', q.task, {rows: 2})}
+        ${fld('写作要求', 'requirements', q.requirements, {rows: 2})}
+        <div class="grid4">${fld('分值', 'score', q.score)}</div>
+        ${fld('审题分析', 'analysis', q.analysis, {rows: 4})}
+        ${fld('参考立意（可一行一个）', 'ideas', q.ideas, {rows: 4})}
+        ${fld('范文（可选）', 'sample', q.sample, {rows: 8})}
+        ${metaFields(q)}`;
+    },
+    editorAction() {},
+    paper(q, block, next, mode) {
+      const n = next();
+      let h = `<p class="q">${n}．阅读下面的材料，根据要求写作。${q.score ? `（${esc(q.score)}分）` : ''}</p>`;
+      h += String(q.material).split('\n').map(l => l.trim()).filter(Boolean).map(l => `<p class="mat">${esc(l)}</p>`).join('');
+      if (q.task.trim()) h += `<p class="mat">${br(q.task)}</p>`;
+      if (q.requirements.trim()) h += `<p class="mat">${br(q.requirements)}</p>`;
+      if (mode === 'teacher') {
+        if (q.analysis.trim()) h += `<p class="ans"><b>【审题分析】</b>${br(q.analysis)}</p>`;
+        if (q.ideas.trim()) h += `<p class="ans"><b>【参考立意】</b>${br(q.ideas)}</p>`;
+        if (q.sample.trim()) h += `<p class="ans"><b>【范文】</b></p>` + q.sample.split('\n').map(l => l.trim()).filter(Boolean).map(l => `<p class="ans mat">${esc(l)}</p>`).join('');
+      }
+      return h;
+    },
+    score(q) { return parseFloat(q.score) || 0; }
+  }
+};
+const TYPE_ORDER = ['poetry', 'essay'];
+
+function fld(label, path, val, o = {}) {
+  const attrs = `data-path="${path}" ${o.kind ? `data-kind="${o.kind}"` : ''}`;
+  const input = o.rows ? `<textarea rows="${o.rows}" ${attrs}>${esc(val)}</textarea>` : `<input ${attrs} value="${esc(val)}">`;
+  return `<label class="f"><span>${label}</span>${input}</label>`;
+}
+function metaFields(q) {
+  return `<fieldset><legend>来源与考点</legend><div class="grid4">
+    ${fld('年份', 'meta.year', q.meta.year)}${fld('地区', 'meta.region', q.meta.region)}${fld('试卷', 'meta.paper', q.meta.paper)}${fld('原题号', 'meta.number', q.meta.number)}</div>
+    ${fld('考点 / 标签（可多个，用、或逗号分隔，例如：比较阅读、借景抒情）', 'tags', q.tags.join('、'), {kind: 'tags'})}</fieldset>`;
+}
+function normalizeQ(q) {
+  if (!q || !TYPES[q.type]) return null;
+  return TYPES[q.type].normalize(normBase(q));
+}
+
+/* =========================================================
+   数据与保存
+   1. 每次修改都会立刻写入浏览器本地存储（localStorage）
+   2. 如果“链接了数据文件”（Chrome / Edge），还会同时写入电脑上的 .json 文件
+   3. 随时可以导出 JSON 备份
+   ========================================================= */
+let DB = null;
+let lsOK = true, lastSaved = 0, saveTimer = null, fileHandle = null, fileOK = false, fileErr = '';
+const canFS = 'showSaveFilePicker' in window && window.isSecureContext !== false;
+
+function emptyDB() { return {schema: SCHEMA, updatedAt: 0, lastBackupAt: 0, questions: [], papers: [], currentPaperId: null}; }
+function normalizeDB(d) {
+  const db = Object.assign(emptyDB(), d || {});
+  db.questions = (db.questions || []).map(normalizeQ).filter(Boolean);
+  db.papers = (db.papers || []).map(p => ({id: p.id || uid(), name: p.name || '未命名练习', subtitle: p.subtitle || '', blocks: (p.blocks || []).map(b => ({qid: b.qid, subs: b.subs || []}))}));
+  if (!db.papers.length) db.papers.push(newPaper());
+  if (!db.papers.find(p => p.id === db.currentPaperId)) db.currentPaperId = db.papers[0].id;
+  return db;
+}
+function newPaper(name) { return {id: uid(), name: name || '古诗比较鉴赏练习', subtitle: '', blocks: []}; }
+function loadLocal() {
+  try { const s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; }
+  catch (e) { lsOK = false; return null; }
+}
+function saveLocal() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); lsOK = true; lastSaved = Date.now(); }
+  catch (e) { lsOK = false; }
+}
+function touch() { // 任何修改后调用
+  DB.updatedAt = Date.now();
+  saveLocal();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(writeFile, 300);
+  renderStatus();
+}
+async function writeFile() {
+  if (!fileHandle || !fileOK) return;
+  try {
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(DB, null, 1));
+    await w.close();
+    fileErr = '';
+  } catch (e) { fileOK = false; fileErr = e.message || String(e); }
+  renderStatus();
+}
+window.addEventListener('beforeunload', () => { if (DB) saveLocal(); });
+
+// IndexedDB 只用来记住“链接的是哪个数据文件”
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('yuwen-tiku', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kv(op, key, val) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('kv', op === 'get' ? 'readonly' : 'readwrite'), st = tx.objectStore('kv');
+    const r = op === 'get' ? st.get(key) : op === 'set' ? st.put(val, key) : st.delete(key);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function readFileDB(h) { const f = await h.getFile(); const t = await f.text(); return t.trim() ? JSON.parse(t) : null; }
+async function reconcileWithFile() { // 文件和浏览器里的数据，哪个新用哪个
+  const fd = await readFileDB(fileHandle);
+  if (fd && (fd.updatedAt || 0) > (DB.updatedAt || 0)) {
+    DB = normalizeDB(fd); saveLocal(); toast('已从数据文件载入较新的内容'); render();
+  } else await writeFile();
+  renderStatus();
+}
+async function linkFile(mode) {
+  try {
+    let h;
+    if (mode === 'new') {
+      h = await window.showSaveFilePicker({suggestedName: '语文题库数据.json', types: [{description: '题库数据', accept: {'application/json': ['.json']}}]});
+      fileHandle = h; fileOK = true; await writeFile();
+    } else {
+      [h] = await window.showOpenFilePicker({types: [{description: '题库数据', accept: {'application/json': ['.json']}}]});
+      if ((await h.requestPermission({mode: 'readwrite'})) !== 'granted') return toast('没有获得写入权限');
+      const fd = await readFileDB(h);
+      fileHandle = h; fileOK = true;
+      if (fd && confirm('要用这个文件里的题库替换当前浏览器里的题库吗？\n\n选“确定”：载入文件内容（当前内容会被替换）\n选“取消”：保留当前内容，并写入这个文件')) {
+        DB = normalizeDB(fd); saveLocal();
+      } else await writeFile();
+    }
+    await kv('set', 'handle', h);
+    $('#banner').innerHTML = '';
+    toast('已链接数据文件：' + h.name); render();
+  } catch (e) { if (e.name !== 'AbortError') alert('链接失败：' + e.message); }
+}
+async function unlinkFile() { fileHandle = null; fileOK = false; await kv('del', 'handle').catch(() => {}); render(); }
+async function resumeFile() {
+  try {
+    if ((await fileHandle.requestPermission({mode: 'readwrite'})) === 'granted') { fileOK = true; $('#banner').innerHTML = ''; await reconcileWithFile(); }
+  } catch (e) { alert('无法打开数据文件：' + e.message + '\n可以在“保存 · 备份 · 导入”里重新链接。'); }
+}
+function renderStatus() {
+  const el = $('#saveStatus'); if (!el) return;
+  let h = lsOK ? `<span class="ok">● 已自动保存</span> ${lastSaved ? new Date(lastSaved).toLocaleTimeString('zh-CN', {hour12: false}) : ''}`
+               : `<span class="bad">● 浏览器无法保存，请立即导出备份</span>`;
+  if (fileHandle) h += fileOK ? `<br><span class="ok">已同步到文件</span> ${esc(fileHandle.name)}` : `<br><span class="warn">数据文件未同步${fileErr ? '：' + esc(fileErr) : ''}</span>`;
+  else h += `<br><span class="hint">未链接数据文件</span>`;
+  el.innerHTML = h;
+  const pc = $('#paperCount'); if (pc) { const n = countPaperItems(curPaper()); pc.textContent = n ? `(${n})` : ''; }
+}
+
+/* =========================================================
+   示例题（自编示例，仅供试用，可删除）
+   ========================================================= */
+function sampleData() {
+  const db = emptyDB();
+  db.questions = [
+    {type: 'poetry', poems: [
+      {title: '望洞庭湖赠张丞相', author: '孟浩然', dynasty: '唐', text: '八月湖水平，涵虚混太清。\n气蒸云梦泽，波撼岳阳城。\n欲济无舟楫，端居耻圣明。\n坐观垂钓者，徒有羡鱼情。'},
+      {title: '登岳阳楼', author: '杜甫', dynasty: '唐', text: '昔闻洞庭水，今上岳阳楼。\n吴楚东南坼，乾坤日夜浮。\n亲朋无一字，老病有孤舟。\n戎马关山北，凭轩涕泗流。'}],
+     notes: '①张丞相：一般认为指张九龄。②涵虚：水天相涵。太清：天空。③坼（chè）：分裂。',
+     meta: {year: '', region: '', paper: '示例题（自编）', number: ''}, tags: ['比较阅读', '洞庭湖'],
+     subs: [
+      {stem: '下列对这两首诗的理解和赏析，不正确的一项是', options: ['两首诗都写洞庭湖，前四句都以雄浑壮阔的笔墨描绘湖水的气势。', '孟诗“气蒸云梦泽，波撼岳阳城”从水汽与波涛两方面写出洞庭湖的浩大声势。', '杜诗“吴楚东南坼，乾坤日夜浮”以夸张手法写湖面辽阔，仿佛天地日夜在湖上浮动。', '两首诗的尾联都直抒胸臆，表达了诗人渴望隐居山林、远离世事的情怀。'],
+       answer: 'D', analysis: 'D项错误。孟诗尾联借“羡鱼”委婉表达希望得到引荐、出仕报国的愿望；杜诗尾联写忧念国事、凭轩流泪，二者都不是渴望隐居。', tags: ['比较阅读', '内容理解'], score: '3'},
+      {stem: '两首诗都由写景转入抒情，但抒发的情感有所不同。请结合诗句简要分析。', options: [],
+       answer: '①孟诗借洞庭湖的壮阔起兴，以“欲济无舟楫”“徒有羡鱼情”委婉表达希望得到张丞相引荐、施展抱负的愿望。②杜诗由湖景之大反衬自身之小，“亲朋无一字，老病有孤舟”写漂泊孤苦，尾联由个人身世推及国家战乱，抒发忧国伤时之情。',
+       analysis: '答题时先点明各自的情感，再结合具体诗句说明。注意杜诗“以乐景衬哀情”、由个人到家国的情感升华。', tags: ['比较阅读', '借景抒情', '思想情感'], score: '6'}
+     ]},
+    {type: 'poetry', poems: [{title: '登高', author: '杜甫', dynasty: '唐', text: '风急天高猿啸哀，渚清沙白鸟飞回。\n无边落木萧萧下，不尽长江滚滚来。\n万里悲秋常作客，百年多病独登台。\n艰难苦恨繁霜鬓，潦倒新停浊酒杯。'}],
+     notes: '①渚：水中的小块陆地。②新停：刚刚停止。杜甫晚年因病戒酒。',
+     meta: {year: '', region: '', paper: '示例题（自编）', number: ''}, tags: ['借景抒情'],
+     subs: [
+      {stem: '下列对这首诗的理解和赏析，不正确的一项是', options: ['首联连用六个意象，每句三个，描绘了夔州秋天高远、凄清的江边景色。', '颔联“无边”“不尽”与“萧萧”“滚滚”相配，境界开阔，气势雄浑。', '颈联写诗人长年漂泊、年老多病、独自登台，层层渲染出深重的悲愁。', '尾联写诗人因白发增多而停杯戒酒，表现出他对生活的乐观豁达。'],
+       answer: 'D', analysis: 'D项错误。尾联写时世艰难、白发日增，又因多病刚停了酒，愁苦无以排遣，表现的是深重的悲苦，并非乐观豁达。', tags: ['内容理解'], score: '3'},
+      {stem: '前人评价这首诗“情景交融”。请结合颔联和颈联简要分析。', options: [],
+       answer: '①颔联写落叶萧萧、长江滚滚，景象苍凉壮阔，既暗含生命短暂、时光流逝的感慨，也为抒情蓄势。②颈联直写“作客”“多病”“独登台”的处境，与前面的秋景相映，悲秋之情与身世之悲融为一体。',
+       analysis: '“借景抒情、情景交融”类题目，答题时要先写景象特点，再说情感，最后点明景与情的关系。', tags: ['借景抒情', '表达技巧'], score: '6'}
+     ]},
+    {type: 'essay', title: '快与慢',
+     material: '有人说，这是一个讲究效率的时代，跑得快才能不被落下；也有人说，人生不是赛跑，慢下来才能看清方向、积蓄力量。\n在学习和生活中，“快”与“慢”常常同时摆在我们面前。',
+     task: '以上材料引发了你怎样的联想和思考？请写一篇议论文。',
+     requirements: '要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于800字。',
+     analysis: '材料呈现“快”与“慢”两种观点，属于关系型材料。审题时要看到二者并非简单对立：快是效率，慢是沉淀与方向。立意宜辩证，不宜只取一端而全盘否定另一端。',
+     ideas: '1. 快以致远，慢以致深：在追求效率的同时不忘沉淀。\n2. 慢下来，看清方向再出发。\n3. 该快时快，该慢时慢：做时间的主人。',
+     sample: '（范文片段）\n世人多赞“快”：信息秒达，交通飞驰，似乎一切都在提速。可是，跑得快的人，未必跑得远。\n快，是一种能力；慢，是一种智慧。没有慢的沉淀，快便成了无根的浮萍；没有快的推进，慢也可能沦为拖延的借口。真正成熟的人，懂得在快与慢之间找到属于自己的节奏。',
+     score: '60', meta: {year: '', region: '', paper: '示例题（自编）', number: ''}, tags: ['关系型材料', '辩证思维']}
+  ];
+  return normalizeDB(db);
+}
+
+/* =========================================================
+   组卷
+   试卷 = 有序的“题块”，每块对应一道题（诗歌题组只列出被选中的小题）
+   同一首诗选了多道小题，会放进同一题块，诗文只印一次
+   ========================================================= */
+const curPaper = () => DB.papers.find(p => p.id === DB.currentPaperId);
+const getQ = id => DB.questions.find(q => q.id === id);
+function inPaper(qid, sid) {
+  const b = curPaper().blocks.find(b => b.qid === qid);
+  if (!b) return false;
+  return sid ? b.subs.includes(sid) : true;
+}
+function toggleInPaper(qid, sid) {
+  const p = curPaper(), q = getQ(qid); if (!q) return;
+  let b = p.blocks.find(b => b.qid === qid);
+  if (!TYPES[q.type].hasSubs) {
+    if (b) p.blocks = p.blocks.filter(x => x !== b); else p.blocks.push({qid, subs: []});
+  } else if (sid) {
+    if (!b) { b = {qid, subs: []}; p.blocks.push(b); }
+    if (b.subs.includes(sid)) b.subs = b.subs.filter(x => x !== sid);
+    else { // 按题组内原有顺序插入
+      const order = q.subs.map(s => s.id);
+      b.subs.push(sid);
+      b.subs.sort((a, c) => order.indexOf(a) - order.indexOf(c));
+    }
+    if (!b.subs.length) p.blocks = p.blocks.filter(x => x !== b);
+  }
+  touch();
+}
+function addAllToPaper(qid) {
+  const p = curPaper(), q = getQ(qid);
+  let b = p.blocks.find(b => b.qid === qid);
+  if (!b) { b = {qid, subs: []}; p.blocks.push(b); }
+  if (TYPES[q.type].hasSubs) b.subs = q.subs.map(s => s.id);
+  touch();
+}
+function cleanPapers() { // 删除题目或小题后，同步清理试卷
+  for (const p of DB.papers) {
+    p.blocks = p.blocks.filter(b => {
+      const q = getQ(b.qid); if (!q) return false;
+      if (!TYPES[q.type].hasSubs) return true;
+      b.subs = b.subs.filter(id => q.subs.some(s => s.id === id));
+      return b.subs.length > 0;
+    });
+  }
+}
+function countPaperItems(p) {
+  if (!p) return 0;
+  return p.blocks.reduce((a, b) => { const q = getQ(b.qid); return a + (!q ? 0 : TYPES[q.type].hasSubs ? b.subs.length : 1); }, 0);
+}
+function paperHTML(p, mode) {
+  let n = 1; const next = () => n++;
+  let total = 0;
+  const body = p.blocks.map(b => { const q = getQ(b.qid); if (!q) return ''; total += TYPES[q.type].score(q, b); return TYPES[q.type].paper(q, b, next, mode); }).join('');
+  let h = `<h1>${esc(p.name)}${mode === 'teacher' ? '（教师版）' : ''}</h1>`;
+  if (p.subtitle.trim()) h += `<p class="sub-title">${esc(p.subtitle)}</p>`;
+  h += `<p class="info">${mode === 'teacher' ? '附答案与解析' : '班级＿＿＿＿＿　姓名＿＿＿＿＿　学号＿＿＿＿＿'}${total ? `　满分${total}分` : ''}</p>`;
+  return h + (body || '<p style="color:#999">（还没有选题）</p>');
+}
+function docStyles() {
+  const css = [...document.styleSheets[0].cssRules].map(r => r.cssText).filter(t => t.startsWith('.doc')).join('\n');
+  return css.replace(/\.doc\s*\{/g, 'body{').replace(/\.doc /g, '');
+}
+function fullDoc(p, mode, forWord) {
+  const head = forWord
+    ? `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(p.name)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page Section1{size:595.3pt 841.9pt;margin:72pt 72pt 72pt 72pt}div.Section1{page:Section1}${docStyles()}.space{height:auto}</style></head><body><div class="Section1">`
+    : `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(p.name)}</title><style>@page{size:A4;margin:2cm}${docStyles()}</style></head><body><div>`;
+  return head + paperHTML(p, mode) + '</div></body></html>';
+}
+function exportWord(mode) {
+  const p = curPaper();
+  if (!countPaperItems(p)) return toast('试卷里还没有题目');
+  download(`${p.name}${mode === 'teacher' ? '（教师版）' : '（学生版）'}.doc`, new Blob(['﻿', fullDoc(p, mode, true)], {type: 'application/msword'}));
+}
+function printPaper(mode) {
+  const p = curPaper();
+  if (!countPaperItems(p)) return toast('试卷里还没有题目');
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  f.contentDocument.open(); f.contentDocument.write(fullDoc(p, mode, false)); f.contentDocument.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 1000); }, 200);
+}
+
+/* =========================================================
+   批量导入（文本格式）
+   ========================================================= */
+const TEXT_TEMPLATE = `【题型】诗歌
+【标题】山居秋暝
+【作者】王维
+【朝代】唐
+【诗文】
+空山新雨后，天气晚来秋。
+明月松间照，清泉石上流。
+竹喧归浣女，莲动下渔舟。
+随意春芳歇，王孙自可留。
+【注释】①随意：任凭。
+【年份】2024
+【地区】某地
+【试卷】期中考试
+【原题号】15-16
+【考点】借景抒情、意象
+【小题】
+【题干】下列对这首诗的理解和赏析，不正确的一项是
+【选项】
+A. 第一个选项
+B. 第二个选项
+C. 第三个选项
+D. 第四个选项
+【答案】D
+【解析】这里写解析。
+【分值】3
+【考点】内容理解
+【小题】
+【题干】这首诗是如何借景抒情的？请简要分析。
+【答案】这里写参考答案。
+【解析】这里写解析。
+【分值】6
+===
+【题型】作文
+【标题】作文简称
+【材料】
+这里粘贴作文材料，可以有多段。
+【写作任务】以上材料引发了你怎样的联想和思考？请写一篇文章。
+【要求】要求：选准角度，确定立意，明确文体，自拟标题；不少于800字。
+【审题分析】这里写审题分析。
+【参考立意】
+1. 立意一
+2. 立意二
+【范文】（可不填）
+【分值】60
+【考点】议论文、任务驱动型`;
+
+function parseText(src) {
+  const out = [], errors = [];
+  const blocks = src.replace(/\r/g, '').split(/\n\s*={3,}\s*(?:\n|$)/);
+  blocks.forEach((blk, bi) => {
+    if (!blk.trim()) return;
+    const entries = []; let cur = null;
+    for (const line of blk.split('\n')) {
+      const m = line.match(/^\s*【([^】]+)】(.*)$/);
+      if (m) { cur = {k: m[1].trim(), v: m[2].trim() ? [m[2].trim()] : []}; entries.push(cur); }
+      else if (cur) cur.v.push(line);
+    }
+    entries.forEach(e => e.v = e.v.join('\n').replace(/^\s*\n|\s+$/g, ''));
+    const tEntry = entries.find(e => e.k === '题型');
+    const tv = tEntry ? tEntry.v : '';
+    const type = /诗|词|鉴赏/.test(tv) ? 'poetry' : /作文|写作|议论/.test(tv) ? 'essay' : null;
+    if (!type) { errors.push(`第${bi + 1}道：没有识别出【题型】（请写“诗歌”或“作文”）`); return; }
+    const q = TYPES[type].blank(); q.poems && (q.poems = []); q.tags = []; q.subs && (q.subs = []);
+    if (type === 'essay') q.requirements = '';
+    let sub = null, poem = null;
+    const metaMap = {'年份': 'year', '地区': 'region', '试卷': 'paper'};
+    for (const {k, v} of entries) {
+      if (k === '题型') continue;
+      if (metaMap[k]) { q.meta[metaMap[k]] = v; continue; }
+      if (type === 'poetry') {
+        if (k === '小题') { sub = blankSub(); if (v) sub.stem = v; q.subs.push(sub); continue; }
+        if (sub) {
+          if (k === '题干') sub.stem = v; else if (k === '选项') sub.options = parseOptions(v);
+          else if (k === '答案') sub.answer = v; else if (k === '解析') sub.analysis = v;
+          else if (k === '考点') sub.tags = splitTags(v); else if (k === '分值') sub.score = v;
+          else if (k === '原题号') sub.number = v;
+          continue;
+        }
+        if (k === '标题') { poem = {title: v, author: '', dynasty: '', text: ''}; q.poems.push(poem); continue; }
+        if (['作者', '朝代', '诗文'].includes(k)) {
+          if (!poem) { poem = {title: '', author: '', dynasty: '', text: ''}; q.poems.push(poem); }
+          poem[{作者: 'author', 朝代: 'dynasty', 诗文: 'text'}[k]] = v; continue;
+        }
+        if (k === '注释') q.notes = v; else if (k === '原题号') q.meta.number = v; else if (k === '考点') q.tags = splitTags(v);
+      } else {
+        const map = {标题: 'title', 材料: 'material', 写作任务: 'task', 要求: 'requirements', 写作要求: 'requirements', 审题分析: 'analysis', 参考立意: 'ideas', 范文: 'sample', 分值: 'score'};
+        if (map[k]) q[map[k]] = v; else if (k === '原题号') q.meta.number = v; else if (k === '考点') q.tags = splitTags(v);
+      }
+    }
+    const nq = normalizeQ(q);
+    if (type === 'poetry' && !nq.poems.some(p => p.text.trim())) errors.push(`第${bi + 1}道：没有【诗文】`);
+    else if (type === 'essay' && !nq.material.trim()) errors.push(`第${bi + 1}道：没有【材料】`);
+    else out.push(nq);
+  });
+  return {questions: out, errors};
+}
+
+function importQuestions(qs, mode) { // mode: merge | replace
+  let added = 0, updated = 0;
+  for (const q of qs) {
+    const i = DB.questions.findIndex(x => x.id === q.id);
+    if (i >= 0) { DB.questions[i] = q; updated++; } else { DB.questions.push(q); added++; }
+  }
+  return {added, updated};
+}
+function handleJSONFile(text) {
+  let d;
+  try { d = JSON.parse(text); } catch (e) { return alert('这个文件不是有效的 JSON 备份：' + e.message); }
+  const qs = Array.isArray(d) ? d : d.questions;
+  if (!Array.isArray(qs)) return alert('文件里没有找到题目（questions）。');
+  const valid = qs.map(q => normalizeQ(clone(q))).filter(Boolean);
+  const isFull = !Array.isArray(d) && Array.isArray(d.papers);
+  const msg = `备份里有 ${valid.length} 道题${isFull ? `、${d.papers.length} 份试卷` : ''}。\n\n选“确定”：用备份【完全替换】当前题库（当前内容会被覆盖）\n选“取消”：【合并】到当前题库（同一道题以备份为准，其余保留）`;
+  if (confirm(msg)) {
+    DB = normalizeDB(isFull ? d : Object.assign(emptyDB(), {questions: valid}));
+    touch(); toast('已从备份恢复');
+  } else {
+    const r = importQuestions(valid);
+    if (isFull) for (const p of d.papers) if (!DB.papers.find(x => x.id === p.id)) DB.papers.push(normalizeDB({papers: [p]}).papers[0]);
+    cleanPapers(); touch(); toast(`合并完成：新增 ${r.added} 道，更新 ${r.updated} 道`);
+  }
+  render();
+}
+function exportBackup() {
+  DB.lastBackupAt = Date.now(); touch();
+  download(`语文题库备份-${stamp()}.json`, JSON.stringify(DB, null, 1), 'application/json');
+}
+
+/* =========================================================
+   界面
+   ========================================================= */
+let ui = {view: 'bank', type: 'all', tags: [], kw: '', year: '', region: '', showAns: false, mode: 'student', pending: null};
+let draft = null; // 正在编辑的题
+
+function allTags(q) { const s = new Set(q.tags); (q.subs || []).forEach(x => x.tags.forEach(t => s.add(t))); return [...s]; }
+function kwsOf() { return ui.kw.split(/\s+/).filter(Boolean); }
+function matchQ(q) {
+  if (ui.type !== 'all' && q.type !== ui.type) return false;
+  if (ui.year && q.meta.year !== ui.year) return false;
+  if (ui.region && q.meta.region !== ui.region) return false;
+  const tg = allTags(q);
+  if (!ui.tags.every(t => tg.includes(t))) return false;
+  const txt = TYPES[q.type].searchText(q) + ' ' + metaLine(q) + ' ' + tg.join(' ');
+  return kwsOf().every(k => txt.includes(k));
+}
+function subHit(q, s) {
+  const kws = kwsOf();
+  if (!kws.length && !ui.tags.length) return false;
+  const tagHit = ui.tags.some(t => s.tags.includes(t));
+  const kwHit = kws.length && kws.some(k => (s.stem + s.options.join('')).includes(k));
+  return tagHit || kwHit;
+}
+
+function render() {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.view === ui.view));
+  const app = $('#app');
+  if (ui.view === 'bank') app.innerHTML = viewBank();
+  if (ui.view === 'paper') app.innerHTML = viewPaper();
+  if (ui.view === 'data') app.innerHTML = viewData();
+  if (ui.view === 'help') app.innerHTML = viewHelp();
+  renderStatus();
+}
+function renderBankList() { // 只刷新列表，搜索框不丢焦点
+  const el = $('#bankList'); if (el) el.innerHTML = bankListHTML();
+  const side = $('#bankSide'); if (side) side.innerHTML = bankSideHTML();
+  renderStatus();
+}
+
+function bankSideHTML() {
+  const qs = DB.questions;
+  const typeBtns = [['all', '全部题型', qs.length], ...TYPE_ORDER.map(t => [t, TYPES[t].label, qs.filter(q => q.type === t).length])]
+    .map(([t, l, n]) => `<button data-act="type" data-t="${t}" class="${ui.type === t ? 'on' : ''}">${l} <span class="hint">${n}</span></button>`).join('');
+  const pool = qs.filter(q => ui.type === 'all' || q.type === ui.type);
+  const cnt = {}; pool.forEach(q => allTags(q).forEach(t => cnt[t] = (cnt[t] || 0) + 1));
+  const tags = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b, 'zh'));
+  const years = [...new Set(qs.map(q => q.meta.year).filter(Boolean))].sort().reverse();
+  const regions = [...new Set(qs.map(q => q.meta.region).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh'));
+  const sel = (name, arr, cur, all) => `<select data-act="${name}"><option value="">${all}</option>${arr.map(v => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+  return `<h3>题型</h3><div class="typebtns">${typeBtns}</div>
+    <h3>考点 / 标签 <span class="hint">（可多选，同时满足）</span></h3>
+    <div class="chips">${tags.map(t => `<span class="chip ${ui.tags.includes(t) ? 'on' : ''}" data-act="tag" data-tag="${esc(t)}">${esc(t)}<small>${cnt[t]}</small></span>`).join('') || '<span class="hint">暂无</span>'}</div>
+    <h3>年份</h3>${sel('year', years, ui.year, '全部年份')}
+    <h3>地区</h3>${sel('region', regions, ui.region, '全部地区')}
+    ${(ui.tags.length || ui.year || ui.region || ui.kw || ui.type !== 'all') ? '<p><button class="small" data-act="clearFilter">清除全部筛选</button></p>' : ''}`;
+}
+function bankListHTML() {
+  const list = DB.questions.filter(matchQ).sort((a, b) => b.updated - a.updated);
+  const ctx = {kws: kwsOf(), inPaper, subHit, showAns: ui.showAns};
+  const cards = list.map(q => {
+    const T = TYPES[q.type];
+    return `<div class="card">
+      <div class="card-h">
+        <div class="t"><span class="badge ${T.cls}">${T.short}</span><b>${hl(T.title(q), ctx.kws)}</b>
+          <div class="meta">${esc(metaLine(q)) || '未标注来源'}　${q.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div></div>
+        <div class="acts">
+          ${T.hasSubs && q.subs.length > 1 ? `<button class="small" data-act="addAll" data-q="${q.id}">全部小题加入组卷</button>` : ''}
+          <button class="small" data-act="edit" data-q="${q.id}">编辑</button>
+          <button class="small" data-act="dup" data-q="${q.id}">复制</button>
+          <button class="small danger" data-act="del" data-q="${q.id}">删除</button>
+        </div>
+      </div>${T.card(q, ctx)}</div>`;
+  }).join('');
+  return `<p class="count">共找到 ${list.length} 道题（题库共 ${DB.questions.length} 道）</p>` +
+    (cards || `<div class="empty">${DB.questions.length ? '没有符合条件的题目，换个关键词或清除筛选试试。' : '题库还是空的。点上方“新建”录入第一道题，或到“保存 · 备份 · 导入”批量导入。'}</div>`);
+}
+function viewBank() {
+  return `<div class="bank">
+    <aside class="panel" id="bankSide">${bankSideHTML()}</aside>
+    <section>
+      <div class="toolbar">
+        <input id="kw" placeholder="搜索篇名、作者、诗句、题干、材料里的字词……（空格分隔多个词）" value="${esc(ui.kw)}">
+        <label style="white-space:nowrap"><input type="checkbox" style="width:auto" data-act="showAns" ${ui.showAns ? 'checked' : ''}> 显示答案</label>
+        <span style="flex:1"></span>
+        ${TYPE_ORDER.map(t => `<button class="pri" data-act="new" data-t="${t}">＋ 新建${TYPES[t].short}题</button>`).join('')}
+      </div>
+      <div id="bankList">${bankListHTML()}</div>
+    </section></div>`;
+}
+
+function viewPaper() {
+  const p = curPaper();
+  let n = 1;
+  const blocks = p.blocks.map((b, i) => {
+    const q = getQ(b.qid); if (!q) return '';
+    const T = TYPES[q.type];
+    const mv = `<button class="small" data-act="pUp" data-i="${i}" ${i ? '' : 'disabled'}>↑</button><button class="small" data-act="pDown" data-i="${i}" ${i < p.blocks.length - 1 ? '' : 'disabled'}>↓</button><button class="small danger" data-act="pDel" data-i="${i}">移出</button>`;
+    if (!T.hasSubs) return `<div class="pblock"><div class="ph"><span class="n" style="color:var(--c);font-weight:600">${n++}．</span><span class="badge ${T.cls}">${T.short}</span><span class="t">${esc(T.title(q))}</span>${mv}</div></div>`;
+    const subs = b.subs.map((sid, j) => {
+      const s = q.subs.find(x => x.id === sid); if (!s) return '';
+      return `<div class="psub"><span class="n">${n++}．</span><span class="t" title="${esc(s.stem)}">${esc(s.stem)}</span>
+        <button class="small" data-act="sUp" data-i="${i}" data-j="${j}" ${j ? '' : 'disabled'}>↑</button><button class="small" data-act="sDown" data-i="${i}" data-j="${j}" ${j < b.subs.length - 1 ? '' : 'disabled'}>↓</button><button class="small danger" data-act="sDel" data-i="${i}" data-j="${j}">×</button></div>`;
+    }).join('');
+    return `<div class="pblock"><div class="ph"><span class="badge ${T.cls}">${T.short}</span><span class="t">${esc(T.title(q))}</span>${mv}</div>${subs}</div>`;
+  }).join('');
+  return `<div class="paperwrap">
+    <section>
+      <div class="box" style="padding:12px 14px">
+        <div class="toolbar" style="margin:0 0 6px">
+          <select data-act="pickPaper" style="flex:1">${DB.papers.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}（${countPaperItems(x)}题）</option>`).join('')}</select>
+          <button class="small" data-act="newPaper">新建试卷</button>
+          <button class="small" data-act="dupPaper">复制</button>
+          <button class="small danger" data-act="delPaper">删除</button>
+        </div>
+        <label class="f"><span>试卷标题</span><input data-act="pName" value="${esc(p.name)}"></label>
+        <label class="f"><span>副标题（可不填，例如：高二（3）班 · 第5课时）</span><input data-act="pSub" value="${esc(p.subtitle)}"></label>
+      </div>
+      ${blocks || '<div class="empty">还没有选题。到“题库”里点“＋ 加入组卷”。<br>诗歌题可以只选其中一道小题。</div>'}
+      ${p.blocks.length ? '<p class="hint">题号会自动编排。同一首诗选中的多道小题会放在一起，诗文只印一次。</p>' : ''}
+    </section>
+    <section>
+      <div class="toolbar">
+        <div class="seg"><button data-act="mode" data-m="student" class="${ui.mode === 'student' ? 'on' : ''}">学生版</button><button data-act="mode" data-m="teacher" class="${ui.mode === 'teacher' ? 'on' : ''}">教师版</button></div>
+        <span style="flex:1"></span>
+        <button class="pri" data-act="word">导出 Word</button>
+        <button data-act="print">打印 / 另存 PDF</button>
+      </div>
+      <div class="preview doc">${paperHTML(p, ui.mode)}</div>
+    </section></div>`;
+}
+
+function viewData() {
+  const days = DB.lastBackupAt ? Math.floor((Date.now() - DB.lastBackupAt) / 864e5) : null;
+  return `
+  <div class="box"><h2>现在的保存状态</h2>
+    <p>${lsOK ? '✅ 题库会在每次修改后<b>自动保存在这台电脑的浏览器里</b>，关掉再双击打开，内容还在。' : '❌ 当前浏览器不允许保存，请换用 Chrome 或 Edge 打开，并立即导出备份。'}</p>
+    <p>${fileHandle ? (fileOK ? `✅ 同时会自动写入数据文件 <b>${esc(fileHandle.name)}</b>。` : `⚠️ 已链接数据文件 <b>${esc(fileHandle.name)}</b>，但这次还没授权写入。<button class="small pri" data-act="resumeFile">继续同步</button>`) : '⚪ 还没有链接数据文件。'}</p>
+    <p>上次导出备份：${days === null ? '<b style="color:var(--warn)">从未备份</b>' : days === 0 ? '今天' : days + ' 天前'}</p>
+  </div>
+  <div class="box"><h2>① 链接数据文件（推荐，最稳妥）</h2>
+    ${canFS ? `<p>在电脑上建一个 <code>语文题库数据.json</code> 文件（建议和本 HTML 放在同一个文件夹），以后每次修改都会自动写进去。即使浏览器数据被清理，题目也在这个文件里。</p>
+      <p><button class="pri" data-act="linkNew">新建数据文件并链接</button> <button data-act="linkOpen">打开已有数据文件</button> ${fileHandle ? '<button class="danger" data-act="unlink">断开链接</button>' : ''}</p>
+      <p class="hint">每次重新打开本页面时，浏览器可能会在顶部问一下是否继续使用该文件，点“继续同步”即可。</p>`
+      : `<p>当前浏览器不支持这个功能（需要 Chrome 或 Edge）。题库仍会自动保存在浏览器里，请定期用下面的“导出备份”。</p>`}
+  </div>
+  <div class="box"><h2>② 备份与恢复</h2>
+    <p>导出一个 <code>.json</code> 备份文件，可以拷到 U 盘、发到邮箱，或换电脑时导入。建议每周导出一次。</p>
+    <p><button class="pri" data-act="backup">导出备份（JSON）</button> <button data-act="restore">从备份恢复 / 合并</button></p>
+  </div>
+  <div class="box"><h2>③ 批量导入题目</h2>
+    <p>把题目按下面的格式粘贴进来（每道题之间用一行 <code>===</code> 分开），先“检查”，确认无误后“导入”。也可以导入 .txt 文件。请 AI 帮你把试卷整理成这个格式最省事。</p>
+    <textarea id="importText" rows="14" placeholder="在这里粘贴题目……">${esc(ui.pending ? ui.pending.src : '')}</textarea>
+    <p><button data-act="tpl">填入格式示例</button> <button data-act="importTxt">读取 .txt 文件</button> <button data-act="parse">检查</button>
+       <button class="pri" data-act="doImport" ${ui.pending && ui.pending.questions.length ? '' : 'disabled'}>导入 ${ui.pending ? ui.pending.questions.length : 0} 道题</button></p>
+    ${ui.pending ? `<div class="hint">${ui.pending.questions.map(q => `✓ ${esc(TYPES[q.type].short)}：${esc(TYPES[q.type].title(q))}${q.subs ? `（${q.subs.length} 道小题）` : ''}`).join('<br>')}${ui.pending.errors.map(e => `<br><span style="color:var(--bad)">✗ ${esc(e)}</span>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function viewHelp() {
+  return `<div class="box"><h2>保存是怎么回事？（请务必看一下）</h2>
+    <p><b>1. 自动保存在浏览器里。</b>每次新建、修改、组卷，都会立刻存进这台电脑上浏览器的本地存储里，不需要点“保存”。下次双击同一个 HTML 文件，用<b>同一个浏览器</b>打开，内容都还在。右上角会显示“已自动保存”和时间。</p>
+    <p><b>2. 注意：</b>浏览器里的数据和“浏览器 + 这台电脑”绑定。换浏览器、换电脑、用无痕/隐私模式、或清除浏览器的“网站数据/Cookie”，都看不到原来的题。另外在火狐（Firefox）里，把 HTML 移到别的文件夹也可能看不到。</p>
+    <p><b>3. 所以推荐再加一道保险：</b>在“保存 · 备份 · 导入”里<b>链接一个数据文件</b>（Chrome / Edge 支持）。之后每次修改都会同时写进电脑上的 <code>语文题库数据.json</code>。并且<b>每周导出一次备份</b>，拷到 U 盘或网盘。</p>
+    <p><b>4. 换电脑：</b>把本 HTML 和备份 JSON 拷过去，打开 HTML 后点“从备份恢复”。</p>
+    <p><b>5. 升级新版本：</b>以后拿到新版 HTML 时，先在旧版里导出备份，再在新版里恢复（如果新版放在同一位置、用同一浏览器打开，通常会直接读到原来的数据）。</p>
+  </div>
+  <div class="box"><h2>备一节课的流程</h2>
+    <p>1. 在“题库”里点左侧考点（如“比较阅读”），或在搜索框输入篇名、作者、诗句。</p>
+    <p>2. 在诗歌题下面，给需要的小题点“＋ 加入组卷”。同一首诗选两道小题，导出时诗文只出现一次。</p>
+    <p>3. 到“组卷”里用 ↑ ↓ 调整顺序，题号自动编排；改一下试卷标题。</p>
+    <p>4. 切换“学生版 / 教师版”预览，点“导出 Word”或“打印”。教师版附答案和解析。可以建多份试卷，互不影响。</p>
+  </div>
+  <div class="box"><h2>小提示</h2>
+    <p>· 考点可以填多个，用顿号分开，例如“比较阅读、借景抒情”。题组和小题都可以单独标考点。</p>
+    <p>· 比较阅读题：编辑诗歌题时点“再加一首”，两首诗放在同一个题组里。</p>
+    <p>· 导出的 Word 是 .doc 格式，用 Word 或 WPS 打开后可以继续排版，另存为 .docx 即可。</p>
+    <p>· 题库里预置了 3 道自编示例题，试用后可以直接删除。</p>
+  </div>`;
+}
+
+/* ---------- 编辑器 ---------- */
+function setPath(o, path, v) { const ks = path.split('.'); let x = o; for (let i = 0; i < ks.length - 1; i++) x = x[isNaN(ks[i]) ? ks[i] : +ks[i]]; x[ks[ks.length - 1]] = v; }
+function collectDraft() {
+  document.querySelectorAll('#modalBox [data-path]').forEach(el => {
+    let v = el.value;
+    if (el.dataset.kind === 'tags') v = splitTags(v);
+    else if (el.dataset.kind === 'options') v = parseOptions(v);
+    setPath(draft, el.dataset.path, v);
+  });
+}
+function openEditor(q) {
+  draft = clone(q);
+  renderEditor();
+  $('#modal').classList.remove('hidden');
+}
+function renderEditor() {
+  const T = TYPES[draft.type];
+  const isNew = !DB.questions.some(x => x.id === draft.id);
+  $('#modalBox').innerHTML = `<h2>${isNew ? '新建' : '编辑'}${T.label}题</h2>${T.editor(draft)}
+    <div class="sticky-foot"><span class="hint" style="margin-right:auto">保存后会自动存入题库</span><button data-ed="cancel">取消</button><button class="pri" data-ed="save">保存</button></div>`;
+}
+function closeEditor() { draft = null; $('#modal').classList.add('hidden'); $('#modalBox').innerHTML = ''; }
+$('#modalBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-ed]'); if (!b) return;
+  const act = b.dataset.ed;
+  if (act === 'cancel') { if (confirm('放弃这次修改？')) closeEditor(); return; }
+  collectDraft();
+  if (act === 'save') {
+    const q = normalizeQ(draft); q.updated = Date.now();
+    const i = DB.questions.findIndex(x => x.id === q.id);
+    if (i >= 0) DB.questions[i] = q; else DB.questions.push(q);
+    cleanPapers(); touch(); closeEditor(); render(); toast('已保存');
+    return;
+  }
+  TYPES[draft.type].editorAction(draft, act, +b.dataset.i);
+  const top = $('#modal').scrollTop; renderEditor(); $('#modal').scrollTop = top;
+});
+
+/* ---------- 全局事件 ---------- */
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ui.view = b.dataset.view; render(); window.scrollTo(0, 0); } });
+function pickFile(accept, cb) {
+  const fi = $('#fileInput'); fi.accept = accept; fi.value = '';
+  fi.onchange = () => { const f = fi.files[0]; if (!f) return; f.text().then(cb); };
+  fi.click();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.closest('#modalBox')) return;
+  if (b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
+  const a = b.dataset.act, p = curPaper(), i = +b.dataset.i, j = +b.dataset.j;
+  const swap = (arr, x, y) => { if (y < 0 || y >= arr.length) return; [arr[x], arr[y]] = [arr[y], arr[x]]; };
+  switch (a) {
+    case 'type': ui.type = b.dataset.t; ui.tags = []; return renderBankList();
+    case 'tag': { const t = b.dataset.tag; ui.tags = ui.tags.includes(t) ? ui.tags.filter(x => x !== t) : [...ui.tags, t]; return renderBankList(); }
+    case 'clearFilter': ui = Object.assign(ui, {type: 'all', tags: [], kw: '', year: '', region: ''}); return render();
+    case 'new': return openEditor(normalizeQ(TYPES[b.dataset.t].blank()));
+    case 'edit': return openEditor(getQ(b.dataset.q));
+    case 'dup': {
+      const q = clone(getQ(b.dataset.q)); q.id = uid(); q.created = q.updated = Date.now();
+      (q.subs || []).forEach(s => s.id = uid());
+      DB.questions.push(q); touch(); renderBankList(); return toast('已复制，可以在副本上修改');
+    }
+    case 'del': {
+      const q = getQ(b.dataset.q);
+      if (!confirm(`确定删除“${TYPES[q.type].title(q)}”吗？\n（删除后无法撤销，除非从备份恢复）`)) return;
+      DB.questions = DB.questions.filter(x => x !== q); cleanPapers(); touch(); return renderBankList();
+    }
+    case 'toggleSub': toggleInPaper(b.dataset.q, b.dataset.s); return renderBankList();
+    case 'addAll': addAllToPaper(b.dataset.q); renderBankList(); return toast('已全部加入组卷');
+    case 'pUp': swap(p.blocks, i, i - 1); break;
+    case 'pDown': swap(p.blocks, i, i + 1); break;
+    case 'pDel': p.blocks.splice(i, 1); break;
+    case 'sUp': swap(p.blocks[i].subs, j, j - 1); break;
+    case 'sDown': swap(p.blocks[i].subs, j, j + 1); break;
+    case 'sDel': p.blocks[i].subs.splice(j, 1); if (!p.blocks[i].subs.length) p.blocks.splice(i, 1); break;
+    case 'newPaper': { const np = newPaper('新试卷'); DB.papers.push(np); DB.currentPaperId = np.id; break; }
+    case 'dupPaper': { const np = clone(p); np.id = uid(); np.name += '（副本）'; DB.papers.push(np); DB.currentPaperId = np.id; break; }
+    case 'delPaper': {
+      if (!confirm(`删除试卷“${p.name}”？（题库里的题目不受影响）`)) return;
+      DB.papers = DB.papers.filter(x => x !== p); if (!DB.papers.length) DB.papers.push(newPaper());
+      DB.currentPaperId = DB.papers[0].id; break;
+    }
+    case 'mode': ui.mode = b.dataset.m; return render();
+    case 'word': return exportWord(ui.mode);
+    case 'print': return printPaper(ui.mode);
+    case 'linkNew': return linkFile('new');
+    case 'linkOpen': return linkFile('open');
+    case 'unlink': return unlinkFile();
+    case 'resumeFile': return resumeFile().then(render);
+    case 'backup': return exportBackup();
+    case 'restore': return pickFile('.json,application/json', handleJSONFile);
+    case 'tpl': $('#importText').value = TEXT_TEMPLATE; ui.pending = null; return;
+    case 'importTxt': return pickFile('.txt,text/plain', t => { $('#importText').value = t; ui.pending = Object.assign(parseText(t), {src: t}); render(); });
+    case 'parse': { const t = $('#importText').value; ui.pending = Object.assign(parseText(t), {src: t}); return render(); }
+    case 'doImport': {
+      const r = importQuestions(ui.pending.questions); ui.pending = null; touch(); render();
+      return toast(`导入完成：新增 ${r.added} 道题`);
+    }
+    default: return;
+  }
+  touch(); render();
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'kw') { ui.kw = t.value.trim(); return renderBankList(); }
+  if (t.dataset.act === 'pName') { curPaper().name = t.value; touch(); const o = document.querySelector('[data-act=pickPaper] option:checked'); if (o) o.textContent = `${t.value}（${countPaperItems(curPaper())}题）`; refreshPreview(); }
+  if (t.dataset.act === 'pSub') { curPaper().subtitle = t.value; touch(); refreshPreview(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, a = t.dataset.act;
+  if (a === 'year') { ui.year = t.value; renderBankList(); }
+  if (a === 'region') { ui.region = t.value; renderBankList(); }
+  if (a === 'showAns') { ui.showAns = t.checked; renderBankList(); }
+  if (a === 'pickPaper') { DB.currentPaperId = t.value; touch(); render(); }
+});
+function refreshPreview() { const pv = document.querySelector('.preview'); if (pv) pv.innerHTML = paperHTML(curPaper(), ui.mode); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && draft && confirm('放弃这次修改？')) closeEditor(); });
+
+/* ---------- 启动 ---------- */
+(async function init() {
+  const local = loadLocal();
+  DB = local ? normalizeDB(local) : sampleData();
+  if (!local) saveLocal(); else lastSaved = DB.updatedAt;
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  render();
+  if (!lsOK) $('#banner').innerHTML = '⚠️ 这个浏览器不允许本页面保存数据（可能是隐私模式或浏览器设置）。请改用 Chrome 或 Edge 正常模式打开，修改前先导出备份。';
+  if (!canFS) return;
+  try {
+    const h = await kv('get', 'handle');
+    if (!h) return;
+    fileHandle = h;
+    const perm = await h.queryPermission({mode: 'readwrite'});
+    if (perm === 'granted') { fileOK = true; await reconcileWithFile(); }
+    else $('#banner').innerHTML = `上次链接了数据文件 <b>${esc(h.name)}</b>。<button class="small pri" data-act="resumeFile">继续同步到这个文件</button> <span class="hint">（浏览器要求每次打开时确认一下）</span>`;
+    renderStatus();
+  } catch (e) { console.warn(e); }
+})();
+</script>
+</body>
+</html>
