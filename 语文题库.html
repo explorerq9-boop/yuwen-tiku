@@ -4,150 +4,297 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>拾题 · 本地备课资料库</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23bd301c'/%3E%3Cpath d='M8 9.5h12M8 14.5h5M12.5 18.5l2.8 2.8 5.2-6.3' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root{--c:#8a3b12;--c2:#b5581f;--bg:#f7f4ef;--line:#e2dbd0;--muted:#7a7268;--ok:#2f7d4a;--warn:#b26b00;--bad:#b3261e}
+/* 白底、墨字、细线。朱红只用于品牌、组卷记录和提醒。 */
+:root{
+  --ink:#17191c;--ink-2:#454b52;--muted:#697078;--line:#e7e9eb;--line-2:#d2d6da;
+  --bg:#fff;--fill:#f5f6f7;--fill-2:#eceef0;--seal:#bd301c;--seal-bg:#fcf0ed;
+  --c:var(--ink);--ok:#2c7a52;--warn:#965a00;--bad:#b3261e;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;
+  --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif SC","Noto Serif CJK SC","STZhongsong","KaiTi",serif;
+  color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:var(--bg);color:#2b2620;font-size:14px}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 11px;color:#2b2620}
-button:hover{border-color:var(--c2)}
-button.pri{background:var(--c);color:#fff;border-color:var(--c)}
-button.pri:hover{background:var(--c2)}
-button.small{padding:2px 8px;font-size:12px}
-button.danger{color:var(--bad)}
-button:disabled{opacity:.45;cursor:default}
-input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;width:100%}
-textarea{resize:vertical;line-height:1.6}
-label.f{display:block;margin:8px 0}
-label.f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:8px 18px}
-header h1{font-size:17px;margin:0;color:var(--c);white-space:nowrap}
+[hidden],.hidden{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h2,h3,h4{line-height:1.35}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+mark{background:#ffe9a8;color:inherit;border-radius:3px;padding:0 1px}
+code{font:.88em/1.5 ui-monospace,Consolas,Menlo,monospace;background:var(--fill);border-radius:5px;padding:2px 6px;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
+
+/* 控件 */
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:7px 16px;border:1px solid var(--line-2);border-radius:9px;background:#fff;color:var(--ink);font:500 14px/1.4 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+button:hover:not(:disabled){background:var(--fill);border-color:#b9bfc5}
+button:disabled{opacity:.38;cursor:default}
+button.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+button.pri:hover:not(:disabled){background:#33383e;border-color:#33383e}
+button.small{min-height:32px;padding:4px 12px;font-size:13px;border-radius:8px}
+button.danger:hover:not(:disabled){color:var(--bad);border-color:#e3b5b1;background:#fdf5f4}
+button.icon{min-height:32px;width:32px;padding:0;border-color:transparent;background:transparent;color:var(--muted)}
+button.icon:hover:not(:disabled){color:var(--ink);background:var(--fill-2);border-color:transparent}
+button.icon.danger:hover:not(:disabled){color:var(--bad);background:#fbeceb}
+button.icon:disabled{opacity:.25}
+button.link{min-height:0;padding:0;border:0;background:none;color:var(--ink-2);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+button.link:hover{background:none!important;color:var(--ink)}
+input,textarea,select{width:100%;min-width:0;min-height:40px;padding:8px 12px;border:1px solid var(--line-2);border-radius:9px;background:#fff;color:var(--ink);font:400 15px/1.5 var(--sans)}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;min-height:0;padding:0;margin:0;accent-color:var(--ink);flex:none}
+textarea{resize:vertical;line-height:1.7}
+select{appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23697078' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") right 11px center no-repeat;cursor:pointer}
+input::placeholder,textarea::placeholder{color:#8b9198}
+:is(button,input,select,textarea,summary,a):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:is(input,select,textarea):focus{border-color:var(--ink)}
+:is(input:not([type=checkbox],[type=radio]),select,textarea):focus-visible{outline:3px solid rgba(23,25,28,.13);outline-offset:0}
+label.f{display:block;margin:14px 0}
+label.f>span{display:block;margin-bottom:6px;color:var(--ink-2);font-size:13px}
+summary{cursor:pointer}
+.hint,.count{color:var(--muted);font-size:13px}
+.meta{color:var(--muted);font-size:13px}
+
+/* 顶栏 */
+body>header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:36px;min-height:62px;padding:0 max(24px,calc((100vw - 1200px)/2));background:rgba(255,255,255,.9);backdrop-filter:saturate(1.5) blur(14px);border-bottom:1px solid var(--line)}
+header h1{display:flex;align-items:center;gap:10px;margin:0;font:650 18px/1 var(--sans);letter-spacing:.04em;white-space:nowrap}
+.brandmark{width:28px;height:28px;border-radius:7px;background:var(--seal);color:#fff;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav{display:flex;gap:4px}
-nav button{border:none;background:none;padding:7px 12px}
-nav button.on{background:var(--bg);color:var(--c);font-weight:600}
-#saveStatus{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
-#saveStatus .ok{color:var(--ok)} #saveStatus .warn{color:var(--warn)} #saveStatus .bad{color:var(--bad)}
+nav button{min-height:36px;padding:6px 13px;border:0;background:none;color:var(--muted);font-weight:500;white-space:nowrap}
+nav button:hover:not(:disabled){color:var(--ink)}
+nav button.on{color:var(--ink);background:var(--fill-2);font-weight:600}
+#paperCount{min-width:19px;padding:0 5px;border-radius:10px;background:var(--ink);color:#fff;font:600 11px/19px var(--sans);text-align:center}
+#paperCount:empty{display:none}
+#saveStatus{margin-left:auto;color:var(--muted);font-size:12px;line-height:1.5;text-align:right}
+#saveStatus .ok::before,#saveStatus .bad::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#39a06d}
+#saveStatus .bad::before{background:var(--bad)}
+#saveStatus .bad{color:var(--bad)}#saveStatus .warn{color:var(--warn)}
+#banner{padding:10px max(24px,calc((100vw - 1200px)/2));background:#fdf6e7;border-bottom:1px solid #f0e2c2;font-size:14px}
 #banner:empty{display:none}
-#banner{background:#fff6e5;border-bottom:1px solid #f0d9a8;padding:8px 18px;font-size:13px}
-main{padding:16px 18px;max-width:1400px;margin:0 auto}
-.bank{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
-aside.panel{position:sticky;top:64px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:calc(100vh - 80px);overflow:auto}
-.panel h3{font-size:13px;margin:14px 0 6px;color:var(--muted);font-weight:600}
-.panel h3:first-child{margin-top:0}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#f1ece4;color:#5b5147;border:1px solid transparent;cursor:pointer;user-select:none}
-.chip.on{background:var(--c);color:#fff}
-.chip small{opacity:.7;margin-left:2px}
-.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:#f6eadf;color:var(--c);margin:0 4px 2px 0}
-.typebtns button{display:block;width:100%;text-align:left;margin-bottom:4px}
-.typebtns button.on{border-color:var(--c);color:var(--c);font-weight:600}
-.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.toolbar input{max-width:420px}
-.count{color:var(--muted);font-size:13px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
-.card-h{display:flex;gap:10px;align-items:flex-start}
-.card-h .t{flex:1}
-.card-h .t b{font-size:15px}
-.badge{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;background:var(--c);color:#fff;margin-right:6px;vertical-align:1px}
-.badge.essay{background:#3b5f8a}
-.meta{color:var(--muted);font-size:12px;margin-top:3px}
-.acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.poem{font-family:"Songti SC","SimSun","Noto Serif CJK SC",serif;background:#fbf9f5;border-radius:8px;padding:8px 12px;margin:10px 0;line-height:1.9;font-size:14px}
-.poem .pt{font-weight:bold}
-.poem .note{color:var(--muted);font-size:12px;line-height:1.6;margin-top:4px}
-.sub{border-top:1px dashed var(--line);padding:8px 0;display:flex;gap:10px}
-.sub.hit{background:#fff8e8;margin:0 -8px;padding:8px}
-.sub .n{color:var(--c);font-weight:600;white-space:nowrap}
-.sub .body{flex:1}
-.sub .opts{color:#4b443c;font-size:13px;margin-top:3px}
-.ansbox{background:#f3f7f2;border-radius:6px;padding:6px 10px;margin-top:6px;font-size:13px;line-height:1.7}
-.ansbox b{color:var(--ok)}
-.essay-mat{background:#f6f8fb;border-radius:8px;padding:8px 12px;margin:10px 0;line-height:1.8;white-space:pre-wrap}
-.hidden{display:none!important}
-.empty{text-align:center;color:var(--muted);padding:40px}
-mark{background:#ffe38a;padding:0 1px}
-/* modal */
-#modal{position:fixed;inset:0;background:rgba(40,30,20,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 10px}
-.modal-box{background:#fff;border-radius:12px;width:min(920px,100%);padding:18px 22px}
-.modal-box h2{margin:0 0 10px;font-size:18px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px}
-fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:6px 12px 10px}
-legend{font-weight:600;color:var(--c);padding:0 6px}
-.sticky-foot{position:sticky;bottom:-30px;background:#fff;padding:12px 0 4px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);margin-top:10px}
-.hint{font-size:12px;color:var(--muted)}
-/* paper */
-.paperwrap{display:grid;grid-template-columns:420px 1fr;gap:16px;align-items:start}
-.pblock{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
-.pblock .ph{display:flex;gap:6px;align-items:center}
-.pblock .ph .t{flex:1;font-weight:600}
-.psub{display:flex;gap:6px;align-items:center;padding:4px 0 4px 10px;border-top:1px dashed var(--line);font-size:13px}
-.psub .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.psub .n{color:var(--c);font-weight:600;min-width:26px}
-.preview{background:#fff;border:1px solid var(--line);border-radius:10px;padding:30px 40px;min-height:400px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{border:none;border-radius:0}
-.seg button.on{background:var(--c);color:#fff}
-.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:14px;line-height:1.75}
-.box h2{font-size:16px;margin:0 0 8px;color:var(--c)}
-.box p{margin:6px 0}
-code,pre{font-family:Consolas,Menlo,monospace;font-size:12px}
-pre{background:#f6f3ee;padding:10px;border-radius:6px;overflow:auto;white-space:pre-wrap}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b2620;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
-#toast.show{opacity:.95}
+main{max-width:1248px;margin:0 auto;padding:44px 24px 96px}
 
-.edition-tabs{flex-wrap:wrap;max-width:100%}.edition-tabs button{min-height:36px}.edition-hint{flex-basis:100%;color:var(--muted);font-size:13px;margin:.1rem 0 .25rem}
-.class-board-dialog{box-sizing:border-box;position:fixed;inset:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:0;border:0;background:#f6f5ef}.class-board-dialog[open]{display:flex;flex-direction:column}.class-board-dialog iframe{border:0;display:block;flex:1;min-height:0;width:100%}.class-board-dialog .exit-board{border:0;border-radius:0;align-self:flex-end;margin:0;padding:.3rem 1rem;color:#32594b;font-size:14px;background:transparent}
+/* 题库 */
+.bank-title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-bottom:28px}
+.bank-title h2{margin:0;font-size:32px;font-weight:650;line-height:1.2;letter-spacing:.01em}
+.bank-title p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.new-buttons{display:flex;gap:10px;flex-wrap:wrap}
+.new-type{display:flex;border:1px solid var(--line-2);border-radius:9px;overflow:hidden}
+.new-type select{width:auto;min-height:38px;border:0;border-radius:0;font-size:14px}
+.new-type button{min-height:38px;border:0;border-left:1px solid var(--line-2);border-radius:0}
+.new-type :is(button,select):focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:9px}
+.bank{display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;align-items:start}
+.bank-main{min-width:0}
+aside.panel{position:sticky;top:86px;max-height:calc(100vh - 110px);overflow:auto;overscroll-behavior:contain;margin:-4px -8px;padding:4px 8px 16px}
+.panel h3{margin:28px 0 8px;color:var(--muted);font-size:13px;font-weight:500}
+.panel h3:first-child{margin-top:4px}
+.panel select{font-size:14px}.panel select+select{margin-top:8px}
+.typebtns{display:grid;gap:2px}
+.typebtns button{justify-content:space-between;min-height:36px;margin:0 -10px;padding:5px 10px;border:0;background:none;color:var(--ink-2);font-weight:400}
+.typebtns button:hover:not(:disabled){color:var(--ink)}
+.typebtns button.on{background:var(--fill-2);color:var(--ink);font-weight:600}
+.typebtns .hint{font-size:12px;font-variant-numeric:tabular-nums;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:28px;padding:2px 10px;border-color:var(--line);border-radius:14px;color:var(--ink-2);font-size:13px;font-weight:400;gap:5px}
+.chip small{color:var(--muted);font-size:11px}
+.chip.on,.chip.on:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:#fff}.chip.on small{color:#c9cdd2}
+.panel .link{margin-top:12px}
+.search-field{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border:1px solid transparent;border-radius:12px;background:var(--fill);color:var(--muted)}
+.search-field label{display:flex}
+.search-field:focus-within{background:#fff;border-color:var(--ink)}
+.search-field #kw{min-height:0;padding:8px 0;border:0;background:none;outline:0;font-size:16px}
+.listbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 12px;color:var(--muted);font-size:13px}
+.listbar strong{color:var(--ink);font-weight:600}
+.listbar .link{margin-left:12px}
+.listbar label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.question{border-top:1px solid var(--line)}
+.question:last-child{border-bottom:1px solid var(--line)}
+.q-summary{display:block;width:calc(100% + 32px);margin:0 -16px;padding:22px 16px;border:0;border-radius:0;background:none;text-align:left;font-weight:400}
+.q-summary:hover:not(:disabled){background:none}.q-summary:hover .fold-label{color:var(--ink)}.q-summary:hover .q-title{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:var(--line-2)}
+.q-summary:focus-visible{outline-offset:-3px;border-radius:12px}
+.q-row,.q-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 12px}
+.q-row{flex-wrap:wrap}
+.q-kind{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.category{color:var(--ink-2);font-weight:500}
+.q-kind .q-amount::before{content:"·";margin-right:8px}
+.q-marks{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.picked{padding:2px 9px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px;font-weight:500;line-height:1.6}
+.used{display:inline-block;padding:2px 9px;border-radius:6px;background:var(--seal-bg);color:var(--seal);font-size:12px;font-weight:500;line-height:1.6;white-space:nowrap}
+.q-title{display:block;margin:8px 0 4px;font-size:19px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.q-snippet{display:block;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-foot{margin-top:12px;color:var(--muted);font-size:13px}
+.q-foot-info{min-width:0;overflow-wrap:anywhere}
+.fold-label{display:flex;align-items:center;gap:3px;color:var(--ink-2);white-space:nowrap}
+.fold-label .i{width:15px;height:15px;transition:transform .18s}
+[aria-expanded=true] .fold-label .i{transform:rotate(90deg)}
+.q-details{padding:0 0 28px}
+.acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.acts a{font-size:13px;margin-left:auto}
+.used-log{margin:16px 0 0;padding:0;list-style:none;color:var(--muted);font-size:13px}
+.used-log li{display:flex;gap:12px;padding:2px 0}
+.used-log time{flex:none;min-width:6.5em;color:var(--seal);font-variant-numeric:tabular-nums}
+.poem,.essay-mat,.group-material{margin:16px 0;padding:20px 24px;border-radius:12px;background:var(--fill);overflow-wrap:anywhere}
+.poem{font:17px/2 var(--serif)}
+.poem .pt{font-weight:700}
+.poem .note,.q-details>.note{color:var(--muted);font:13px/1.7 var(--sans)}
+.poem .note{margin-top:8px}
+.essay-mat,.group-material{line-height:1.9;white-space:pre-wrap}
+.sub{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;padding:18px 0;border-top:1px solid var(--line);line-height:1.8}
+.poem+.sub,.group-material+.sub{border-top:0}
+.sub.hit .n{color:var(--ink);font-weight:600}
+.sub .n{color:var(--muted);font-size:13px;line-height:27px;white-space:nowrap}
+.sub .opts{margin-top:6px;color:var(--ink-2)}
+.sub-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{padding:1px 8px;border-radius:6px;background:var(--fill);color:var(--ink-2);font-size:12px}
+.ansbox{margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--fill);font-size:14px;line-height:1.8}
+.pick.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pick.on:hover:not(:disabled){background:#33383e}
+.empty{padding:64px 20px;color:var(--muted);text-align:center}
+.empty .acts{justify-content:center;margin-top:18px}
 
-:root{--c:#235749;--c2:#34715f;--bg:#f5f5ee;--line:#d7dace;--muted:#58655d;--ok:#356752;--ink:#24372f;--bad:#a33929;color-scheme:light}
-body{color:var(--ink);font:15px/1.58 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
-body>header{background:#173c32;color:#fff;border:0;min-height:65px;gap:clamp(14px,3vw,48px);padding:11px max(24px,calc((100vw - 1240px)/2));box-shadow:0 1px 0 #0b3023;flex-wrap:wrap}
-header h1{font:600 23px/1.1 "Songti SC","STSong","SimSun",serif;color:#fffcf2;letter-spacing:.05em;display:flex;align-items:center;gap:12px}
-.brandmark{display:inline-flex;align-items:center;gap:3px;height:28px;width:27px;border-bottom:2px solid #ebc58b;transform:skewY(-5deg)}
-.brandmark i{height:20px;width:5px;background:#e9d4a9}.brandmark i:nth-child(2){height:25px}.brandmark i:last-child{transform:rotate(-11deg);margin-left:2px}
-nav{gap:3px}nav button{color:#deebe2;white-space:nowrap;font-size:14px}
-nav button.on,nav button:hover{color:#fff;background:#35594c}
-#saveStatus,#saveStatus .ok,#saveStatus .hint{color:#dbe6d7;font-size:11px;line-height:1.45}#saveStatus .warn,#saveStatus .bad{color:#ffd098}
-main{max-width:1290px;margin:auto;padding:29px 25px 55px}button,input,textarea,select{color:var(--ink)}button{padding:8px 14px;border-radius:6px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #bd8744;outline-offset:3px}
-input,select,textarea{min-width:0}.bank-title{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 0 23px;margin-bottom:23px;border-bottom:1px solid #cdd3c6}.bank-title h2{margin:0;font:600 clamp(29px,4vw,43px)/1.27 "Songti SC","STSong","SimSun",serif;letter-spacing:.045em}.bank-title p{margin:7px 0 0;font-size:13px;color:var(--muted)}
-.new-buttons{display:flex;gap:8px;flex-wrap:wrap}.bank{grid-template-columns:218px minmax(0,1fr);gap:28px}.bank-main{min-width:0}
-aside.panel{background:#eef0e6;border:1px solid #d9dece;border-radius:9px;padding:17px 16px;top:83px;max-height:calc(100vh - 102px)}
-.panel h3{font-size:14px;color:#334638;margin:22px 0 8px}.panel h3 .hint{display:block;font-weight:400;margin-top:2px}.typebtns button{display:flex;justify-content:space-between;background:transparent;border:1px solid transparent;font-size:14px;margin:2px 0}.typebtns button.on{background:#fff;border-color:#b9ccbb}.chip{background:#fbfcf5;color:#3e5044;border:1px solid #d2dbca;font-size:12px;line-height:1.5}.chip.on{background:#325c4d;border-color:#325c4d}.panel select{min-height:34px}.panel select+ h3{margin-top:12px}
-.search-field{display:flex;align-items:center;gap:13px;border:1px solid #bac9b9;background:#fff;border-radius:7px;padding:0 15px;height:47px}.search-field label{color:var(--c);font-size:13px;letter-spacing:.06em;border-right:1px solid var(--line);padding-right:13px;font-weight:600}.search-field input{border:0;border-radius:0;flex:1;background:transparent;padding:8px 0;outline:none}.search-field:focus-within{outline:2px solid #a47e46;outline-offset:1px}
-.listbar{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding:15px 1px 9px;gap:12px}.listbar input{width:auto;accent-color:var(--c)}.listbar strong{color:var(--c)}.question{margin:0 0 12px;background:#fffefa;border:1px solid var(--line);border-radius:9px;overflow:hidden}.question:has(.q-summary[aria-expanded=true]){border-color:#9cad99}.q-summary{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:16px 22px;color:var(--ink)}.q-summary:hover{background:#f9faf2}.q-summary:focus-visible{outline-offset:-3px}
-.q-row,.q-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}.category{color:#365c4a;background:#e7eee2;border-radius:4px;font-size:11px;letter-spacing:.04em;padding:2px 7px;font-weight:600}.writing .category{color:#83512b;background:#f3e8d8}.q-amount{font-size:12px;color:#5d6a60}.q-title{display:block;margin:9px 0 5px;font:600 clamp(19px,2.2vw,24px)/1.42 "Songti SC","SimSun",serif}.q-snippet{display:block;color:#555f55;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.q-foot{margin-top:14px;font-size:12px;color:var(--muted)}.fold-label{color:var(--c);font-size:13px;white-space:nowrap}.q-details{padding:14px 22px;border-top:1px solid var(--line)}.acts{align-items:center}.acts a{margin-right:auto}.small{min-height:28px}.sub{padding:14px 0;line-height:1.75}.sub .n{font-size:12px}.poem{padding:12px 16px;font-size:16px}.tag{background:#eef1e7}.ansbox{padding:10px 13px}.box,.preview,.pblock{border-radius:9px}.paperwrap{grid-template-columns:minmax(250px,.75fr) minmax(0,1.4fr)}.paperwrap>section{min-width:0}.psub .t,.pblock .ph .t{min-width:0}.psub,.ph{flex-wrap:wrap}.doc{overflow-wrap:anywhere}.doc .pl,.doc .mat{white-space:pre-wrap}.seg{flex-wrap:wrap}
-@media(max-width:900px){body>header{gap:9px 18px;padding:10px 16px}aside.panel{position:static;max-height:none}.bank{grid-template-columns:175px minmax(0,1fr);gap:14px}main{padding:20px 16px 40px}.paperwrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:680px){body>header{position:static}header h1{font-size:19px}nav{order:3;flex-basis:100%;overflow-x:auto}nav button{padding:6px 9px}#saveStatus{margin-left:auto}.bank,.grid4{grid-template-columns:minmax(0,1fr)}.bank-title{align-items:flex-start;margin-bottom:14px;padding-bottom:15px;flex-wrap:wrap}.new-buttons button{font-size:13px}.bank{gap:16px}.q-summary,.q-details{padding:13px}.bank aside.panel{padding:11px}.panel h3{margin:12px 0 4px}.typebtns{display:flex;gap:4px}.typebtns button{width:auto;gap:5px;flex:1;align-items:center;padding:6px}.sub{flex-wrap:wrap}.sub .body{min-width:68%}.panel select{width:auto;min-width:130px}.q-foot{align-items:flex-end}.grid2{grid-template-columns:1fr}.preview{padding:15px}.q-foot-info{font-size:11px}.sticky-foot{bottom:0}.modal-box{padding:14px}}
+/* 导入 */
+.drop-zone{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 40px;padding:14px 16px 14px 20px;border:1px dashed var(--line-2);border-radius:12px}
+.drop-zone.drop-over{border-color:var(--ink);background:var(--fill)}
+.drop-zone-info{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.drop-zone-info strong{color:var(--ink);font-size:14px;font-weight:500}
+.drop-zone-actions,.drop-pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drop-scope{order:1;margin-left:auto;color:var(--muted);font-size:13px}
+.drop-scope[open]{order:3;flex-basis:100%;margin:0}.drop-zone-actions{order:2}.drop-progress{order:4}
+.drop-scope summary{width:fit-content}
+.drop-scope fieldset{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 4px;padding:0;border:0;color:var(--ink)}
+.drop-scope legend{margin:0 0 8px;padding:0;color:var(--muted);font-weight:400}
+.drop-scope label{display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap}
+.drop-progress{color:var(--ink-2);font-size:13px}
+.drop-progress:not(:empty){flex-basis:100%;overflow-wrap:anywhere}.drop-progress:empty{display:none}
+.drop-repair>button,.drop-pair{margin-top:10px}.drop-pair label{max-width:100%;font-size:13px}.drop-pair select{width:auto;max-width:min(275px,80vw)}
 
+/* 组卷 */
+.paperwrap{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:40px;align-items:start}
+.paperwrap>section{min-width:0}
+.paper-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 20px}
+.auto-note{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 0;padding:12px 14px 12px 16px;border-radius:10px;background:var(--fill);color:var(--ink-2);font-size:13px}
+.auto-note button{flex:none;background:#fff}
+.blocks{margin-top:24px;border-bottom:1px solid var(--line)}
+.pblock{padding:12px 0;border-top:1px solid var(--line)}
+.ph,.psub{display:flex;align-items:center;gap:8px}
+.ph .t,.psub .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph .t{font-weight:600}
+.pmeta{display:flex;align-items:center;gap:8px;min-height:24px;color:var(--muted);font-size:12px}
+.pacts{display:flex;margin:0 -7px 0 auto}
+.psub{color:var(--ink-2);font-size:14px}
+.psub .n,.ph .n{min-width:22px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .acts{margin-left:auto}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;max-width:100%;padding:3px;border-radius:11px;background:var(--fill-2)}
+.seg button{min-height:34px;padding:5px 14px;border:0;background:none;color:var(--ink-2)}
+.seg button:hover:not(:disabled){background:none;color:var(--ink)}
+.seg button.on{background:#fff!important;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(23,25,28,.14)}
+.edition-hint{flex-basis:100%;margin:0;color:var(--muted);font-size:13px}
+.desk{padding:32px;border-radius:16px;background:var(--fill-2)}
+.preview{max-width:800px;min-height:640px;margin:0 auto;padding:60px 64px;background:#fff;box-shadow:0 1px 2px rgba(23,25,28,.08),0 14px 36px rgba(23,25,28,.09)}
 
-.drop-source-link{border:0;background:none;color:var(--c);text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:0;font:inherit}
-#drop-source-dialog{border:1px solid #cbd2c8;border-radius:10px;padding:22px;width:min(900px,94vw);max-height:90vh}
-#drop-source-dialog form{float:right}#drop-source-dialog h2{font-size:18px;overflow-wrap:anywhere;padding-right:3em}
-#drop-source-dialog iframe{width:100%;height:58vh;border:0;margin-top:12px}
-#drop-source-dialog::backdrop{background:#14231f66}
-#exam-review{scroll-margin-top:90px}
-.exam-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
-.exam-files{max-height:15em;overflow:auto;padding-left:24px}.exam-files li{margin:5px 0}
-.exam-item{border-top:1px solid var(--line);padding:10px 0}.exam-item>label{display:flex;align-items:baseline;gap:.55em;font-weight:600;cursor:pointer}
-.exam-item input[type=checkbox]{width:auto;accent-color:var(--c)}.exam-item>details{margin:.3em 0 0 1.6em}
-.exam-item summary,.exam-source summary,#exam-review>details>summary{cursor:pointer;color:var(--c)}
-.exam-text{white-space:pre-wrap;margin:.4em 0 .8em}.exam-text b{display:block;font-size:13px}
-.exam-mark{font-size:12px;color:#765214}.exam-meta,.exam-locator{font-size:12px;color:var(--muted)}
-.exam-source{margin:.5em 0;font-size:13px}.exam-path{display:block;overflow-wrap:anywhere;white-space:pre-wrap;font-size:12px;color:var(--muted);user-select:all}
-.exam-file-line{padding:5px 0}.exam-file-line a,.exam-locator a{color:var(--c);text-underline-offset:2px}
-.exam-sub{border-top:1px dashed var(--line);padding:8px 0}.exam-sub h4{margin:.25em 0}
+/* 数据与说明 */
+.box{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:56px;padding:32px 0;border-top:1px solid var(--line)}
+.box>*{grid-column:2}
+.box>h2{grid-column:1;grid-row:1/span 60;margin:0;font-size:16px;font-weight:600}
+.box>button{justify-self:start;margin-bottom:12px}
+.box p,.box ul{margin:0 0 12px;max-width:44em}.box ul{padding-left:1.3em}.box li{margin:4px 0}
+.box p:has(>button){display:flex;gap:8px;flex-wrap:wrap;max-width:none}
+.box .drop-zone{margin-bottom:16px}
+.state{display:flex;align-items:baseline;gap:10px}
+.state::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--line-2)}
+.state.good::before{background:#39a06d}.state.warn::before{background:#d08a1d}.state.bad::before{background:var(--bad)}
+#exam-review{scroll-margin-top:80px}
+.exam-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.exam-files{max-height:15em;overflow:auto}
+.exam-item{padding:16px 0;border-top:1px solid var(--line)}
+.exam-item>label{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.exam-item>.exam-meta,.exam-item>.exam-mark,.exam-item>details{margin:4px 0 0 26px}
+.exam-item summary,.exam-source summary,#exam-review>details>summary{color:var(--ink-2);font-size:14px}
+.exam-text{white-space:pre-wrap;margin:8px 0 14px}.exam-text b{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.exam-mark{color:var(--warn);font-size:13px}
+.exam-meta,.exam-locator{color:var(--muted);font-size:13px}
+.exam-source{margin:12px 0;font-size:13px}
+.exam-path{display:block;overflow-wrap:anywhere;white-space:pre-wrap;font-size:12px;color:var(--muted);user-select:all}
+.exam-file-line{padding:5px 0}
+.exam-sub{border-top:1px solid var(--line);padding:12px 0}.exam-sub h4{margin:0}
+.drop-source-link{display:inline;min-height:0;padding:0;border:0;background:none!important;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;text-align:left}
 
+/* 弹层 */
+#modal{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px;background:rgba(23,25,28,.42)}
+.modal-box{width:min(880px,100%);padding:32px 36px 0;border-radius:18px;background:#fff}
+.modal-box h2{margin:0 0 16px;font-size:22px;font-weight:650}
+.modal-box h3{font-size:16px}
+.grid2,.grid4{display:grid;gap:0 14px}
+.grid2{grid-template-columns:1fr 1fr}.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+fieldset{min-width:0;margin:20px 0;padding:6px 20px 10px;border:1px solid var(--line);border-radius:12px}
+legend{padding:0 8px;margin-left:-8px;font-weight:600}
+legend button{margin-left:4px;vertical-align:middle}
+.sticky-foot{position:sticky;bottom:-40px;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:20px -36px 0;padding:16px 36px;border-top:1px solid var(--line);border-radius:0 0 18px 18px;background:#fff}
+dialog{color:var(--ink)}
+dialog::backdrop{background:rgba(23,25,28,.42)}
+#panel{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:18px;box-shadow:0 24px 70px rgba(23,25,28,.28)}
+.sheet{padding:28px 32px 26px}
+.sheet h2{margin:0;font-size:22px;font-weight:650}
+.sheet>p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sheet-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:24px}
+.sheet-foot .hint{flex:1;min-width:12em}
+.auto-rows{margin:20px 0;border-bottom:1px solid var(--line)}
+.auto-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.auto-row label{flex:1;min-width:0;font-weight:500}
+.auto-row small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.auto-row small.over{color:var(--seal)}
+.auto-row.none{opacity:.5}
+.stepper{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+.stepper button{width:40px;min-height:40px;padding:0;border:0;border-radius:0}
+.stepper input{width:44px;padding:0;border:0;border-radius:0;font-size:16px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;appearance:textfield}
+.stepper input::-webkit-inner-spin-button{appearance:none}
+.stepper :is(button,input):focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:9px}
+.choice{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:16px 0 0;padding:0;border:0}
+.choice legend{float:left;width:5em;margin:0;padding:0;color:var(--ink-2);font-size:14px;font-weight:400}
+.choice .seg{flex:none}
+.choice .seg label{position:relative;padding:5px 14px;border-radius:8px;color:var(--ink-2);font-size:14px;cursor:pointer}
+.choice input{position:absolute;opacity:0}
+.choice .seg label:has(:checked){background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(23,25,28,.14)}
+.choice .seg label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:1px}
+.class-board-dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:0;border:0;background:#fff}
+.class-board-dialog[open]{display:flex;flex-direction:column}
+.class-board-dialog iframe{display:block;flex:1;min-height:0;width:100%;border:0}
+.class-board-dialog .exit-board{align-self:flex-end;min-height:32px;margin:4px 12px;border:0;color:var(--muted);font-size:13px}
+#drop-source-dialog{width:min(900px,94vw);max-height:90vh;padding:28px;border:0;border-radius:18px}
+#drop-source-dialog form{float:right}#drop-source-dialog h2{margin-top:0;padding-right:3em;font-size:18px;overflow-wrap:anywhere}
+#drop-source-dialog iframe{width:100%;height:58vh;margin-top:12px;border:0}
+#toast{position:fixed;bottom:28px;left:50%;z-index:30;max-width:calc(100vw - 32px);padding:11px 20px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .2s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 
-.drop-scope{flex-basis:100%;font-size:13px;color:#465b49}.drop-scope summary{cursor:pointer;width:fit-content}
-.drop-scope fieldset{margin:8px 0;border:0;padding:0;display:flex;flex-wrap:wrap;gap:5px 14px}.drop-scope legend{margin-bottom:5px}.drop-scope label{cursor:pointer;white-space:nowrap}.drop-scope input[type=checkbox]{width:auto;accent-color:var(--c)}
-
-.drop-zone{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 16px;margin:0 0 16px;border:1px dashed #aab9a9;border-radius:8px;background:#f0f3e9;color:#294335}
-.drop-zone.drop-over{outline:2px solid var(--c,#365d48);outline-offset:2px;background:#e3efdf}
-.drop-zone-info{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}.drop-zone-info strong{font-size:15px}.drop-zone-info span,.drop-progress{font-size:13px;color:#566455}
-.drop-zone-actions,.drop-pair{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.drop-zone-actions button{line-height:1.4}
-.drop-zone input[hidden]{display:none}.drop-progress:not(:empty){flex-basis:100%;overflow-wrap:anywhere}.drop-progress:empty{display:none}
-.drop-repair{margin:0 0 15px}.drop-repair summary{cursor:pointer;color:var(--c)}.drop-repair>button,.drop-pair{margin-top:8px}.drop-pair label{max-width:100%;font-size:13px}.drop-pair select{max-width:min(275px,80vw)}
-
-.group-material{white-space:pre-wrap;overflow-wrap:anywhere;margin:.45em 0 1em;line-height:1.8}.new-buttons select{max-width:100%;width:auto}
+@media(max-width:1020px){
+  .bank{grid-template-columns:176px minmax(0,1fr);gap:36px}
+  .paperwrap{grid-template-columns:minmax(0,1fr)}
+  .box{grid-template-columns:150px minmax(0,1fr);column-gap:32px}
+}
+@media(max-width:760px){
+  body>header{position:static;flex-wrap:wrap;gap:0 16px;padding:12px 16px 8px}
+  nav{order:3;flex-basis:100%;margin:8px -8px 0;overflow-x:auto;scrollbar-width:none}
+  nav button{padding:6px 11px}
+  main{padding:28px 16px 72px}
+  .bank-title h2{font-size:28px}
+  .bank{grid-template-columns:minmax(0,1fr);gap:20px}
+  .bank-main{display:contents}.search-field{order:1}aside.panel{order:2}#bankList{order:3;min-width:0}
+  aside.panel{position:static;max-height:none;margin:0;padding:0;overflow:visible}
+  .panel h3{margin:18px 0 8px}
+  .typebtns,.panel .chips{display:flex;flex-wrap:nowrap;gap:6px;margin:0 -16px;padding:2px 16px;overflow-x:auto;scrollbar-width:none}
+  .typebtns button{flex:none;margin:0;padding:5px 14px;border:1px solid var(--line);border-radius:18px;gap:6px}
+  .typebtns button.on{background:var(--ink)!important;border-color:var(--ink);color:#fff}.typebtns button.on .hint{color:#c9cdd2}
+  .chip{flex:none}
+  .panel .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.panel .pair select{margin:0}
+  .q-foot{align-items:flex-end}.drop-scope{margin-left:0;order:3;flex-basis:100%}
+  .sub{grid-template-columns:minmax(0,1fr)}.sub>:last-child{justify-self:start;margin-top:6px}
+  .poem,.essay-mat,.group-material{padding:16px 18px}
+  .box{grid-template-columns:minmax(0,1fr)}.box>*,.box>h2{grid-column:1;grid-row:auto}.box>h2{margin-bottom:12px}
+  .toolbar .acts{margin-left:0}
+  .desk{margin:0 -16px;padding:16px;border-radius:0}.preview{padding:28px 22px;min-height:0}
+  .grid2{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}
+  #modal{padding:0}.modal-box{padding:24px 18px 0;border-radius:0}.sticky-foot{bottom:0;margin:20px -18px 0;padding:14px 18px;border-radius:0}
+  .sheet{padding:22px 20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style id="paper-styles">
 
@@ -172,7 +319,7 @@ aside.panel{background:#eef0e6;border:1px solid #d9dece;border-radius:9px;paddin
 </head>
 <body>
 <header>
-  <h1><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>拾题</h1>
+  <h1><svg class="brandmark" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 9.5h12M8 14.5h5M12.5 18.5l2.8 2.8 5.2-6.3"/></svg>拾题</h1>
   <nav id="nav" aria-label="主导航">
     <button data-view="bank">我的题库</button>
     <button data-view="paper">组卷与导出 <span id="paperCount"></span></button>
@@ -184,6 +331,7 @@ aside.panel{background:#eef0e6;border:1px solid #d9dece;border-radius:9px;paddin
 <div id="banner"></div>
 <main id="app"></main>
 <div id="modal" class="hidden"><div class="modal-box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="edit-title"></div></div>
+<dialog id="panel" aria-labelledby="panel-title"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fileInput" class="hidden">
 
@@ -22077,6 +22225,15 @@ function hl(text, kws) {
   return result+esc(value.slice(pos));
 }
 
+const ICONS = {
+  plus: 'M10 4v12M4 10h12', minus: 'M4.5 10h11', x: 'M5.5 5.5l9 9M14.5 5.5l-9 9', check: 'M4.5 10.5l3.7 3.7 7.3-8.2',
+  up: 'M10 15.5v-11M5.5 9L10 4.5 14.5 9', down: 'M10 4.5v11M5.5 11l4.5 4.5 4.5-4.5', next: 'M8 5.5l4.5 4.5L8 14.5',
+  search: 'M9 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13.2 13.2L17 17',
+  shuffle: 'M3 6h2.8c4 0 4.4 8 8.4 8H17M3 14h2.8c1.5 0 2.5-1.1 3.2-2.5M11 8.5C11.7 7.1 12.7 6 14.2 6H17M14.8 3.7L17 6l-2.2 2.3M14.8 11.7L17 14l-2.2 2.3',
+  upload: 'M10 12.5V3.8M6.5 7L10 3.5 13.5 7M3.5 12.5v2.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2.5'
+};
+const icon = name => `<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+
 function download(name, content, mime) {
   const blob = content instanceof Blob ? content : new Blob([content], {type: mime});
   const a = document.createElement('a');
@@ -22167,7 +22324,7 @@ const TYPES = {
         <div class="ansbox ${ctx.showAns ? '' : 'hidden'}">
           <b>审题分析：</b>${br(q.analysis) || '（未填）'}<br><b>参考立意：</b>${br(q.ideas) || '（未填）'}
           ${q.sample ? `<br><b>范文：</b><br>${br(q.sample)}` : ''}</div>
-        <div style="margin-top:8px"><button class="small ${inP ? '' : 'pri'}" data-act="toggleSub" data-q="${q.id}">${inP ? '✓ 已选（点此移出）' : '＋ 加入组卷'}</button></div>`;
+        <div class="acts" style="margin-top:16px"><button class="small pick ${inP ? 'on' : ''}" data-act="toggleSub" data-q="${q.id}" aria-pressed="${!!inP}" title="${inP ? '点此移出当前试卷' : '加入当前试卷'}">${inP ? icon('check') + '已选' : icon('plus') + '加入'}</button></div>`;
     },
     editor(q) {
       return `${fld('简称（方便查找，可不填，例如“快与慢”）', 'title', q.title)}
@@ -22188,9 +22345,9 @@ const TYPES = {
         out = `<p class="q"><b>第 ${num} 题</b></p>`;
       } else {
         out = `<p class="q">${num}．阅读下面的材料，根据要求写作。${scoreNote(q.score)}</p>`;
-        out += `<p class="mat essay-material">${br(q.material)}</p>`;
-        if (q.task.trim()) out += `<p class="mat">${br(q.task)}</p>`;
-        if (q.requirements.trim()) out += `<p class="mat">${br(q.requirements)}</p>`;
+        out += indentedLines(q.material, 'mat essay-material');
+        if (q.task.trim()) out += indentedLines(q.task, 'mat');
+        if (q.requirements.trim()) out += indentedLines(q.requirements, 'mat');
       }
       if (mode !== 'student') {
         if (q.ideas.trim()) out += answerLine('参考立意', q.ideas, '');
@@ -22208,16 +22365,16 @@ function groupSubCards(q,ctx) {
 const subs = q.subs.map((s, i) => {
         const inP = ctx.inPaper(q.id, s.id);
         return `<div class="sub ${ctx.subHit(q, s) ? 'hit' : ''}">
-          <div class="n">小题${i + 1}</div>
+          <div class="n">第 ${i + 1} 题</div>
           <div class="body">${hl(s.stem, ctx.kws).replace(/\n/g, '<br>')}${s.score ? `（${esc(s.score)}分）` : ''}
             ${s.options.length ? `<div class="opts">${s.options.map((o, k) => `${LETTERS[k]}．${hl(o, ctx.kws)}`).join('<br>')}</div>` : ''}
-            <div>${s.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${s.number ? `<span class="hint">原第${esc(s.number)}题</span>` : ''}</div>${examSubLocator(q,s)}
+            <div class="sub-tags">${usedMark(ctx.uses.item.get(useKey(q.id, s.id)))}${s.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${s.number ? `<span class="hint">原第${esc(s.number)}题</span>` : ''}</div>${examSubLocator(q,s)}
             <div class="ansbox ${ctx.showAns ? '' : 'hidden'}"><b>答案：</b>${br(s.answer) || '（未填）'}<br><b>解析：</b>${br(s.analysis) || '（未填）'}</div>
           </div>
-          <div><button class="small ${inP ? '' : 'pri'}" data-act="toggleSub" data-q="${q.id}" data-s="${s.id}">${inP ? '✓ 已选（点此移出）' : '＋ 加入组卷'}</button></div>
+          <div><button class="small pick ${inP ? 'on' : ''}" data-act="toggleSub" data-q="${q.id}" data-s="${s.id}" aria-pressed="${!!inP}" title="${inP ? '点此移出当前试卷' : '加入当前试卷'}">${inP ? icon('check') + '已选' : icon('plus') + '加入'}</button></div>
         </div>`;
       }).join('');
-return subs || '<div class="hint">还没有小题，点“编辑”添加。</div>';
+return subs || '<div class="hint">还没有小题，点「编辑」添加。</div>';
 }
 function groupSubEditor(q) {
 const subs = q.subs.map((s, i) => `<fieldset><legend>小题 ${i + 1}
@@ -22325,16 +22482,22 @@ let DB = null;
 let lsOK = true, lastSaved = 0, saveTimer = null, fileHandle = null, fileOK = false, fileErr = '';
 const canFS = 'showSaveFilePicker' in window && window.isSecureContext !== false;
 
-function emptyDB() { return {schema: SCHEMA, updatedAt: 0, lastBackupAt: 0, questions: [], papers: [], currentPaperId: null}; }
+function emptyDB() { return {schema: SCHEMA, updatedAt: 0, lastBackupAt: 0, questions: [], papers: [], currentPaperId: null, pastPapers: []}; }
 function normalizeDB(d) {
   const db = Object.assign(emptyDB(), d || {});
   db.questions = (db.questions || []).map(normalizeQ).filter(Boolean);
-  db.papers = (db.papers || []).map(p => ({id: p.id || uid(), name: p.name || '未命名练习', subtitle: p.subtitle || '', blocks: (p.blocks || []).map(b => ({qid: b.qid, subs: b.subs || []}))}));
+  db.papers = (db.papers || []).map(p => {
+    const paper = {id: p.id || uid(), name: p.name || '未命名练习', subtitle: p.subtitle || '', blocks: (p.blocks || []).map(b => ({qid: b.qid, subs: b.subs || []})), added: p.added || {}};
+    stampPaper(paper, paperBirth(paper.id));
+    if (p.auto) paper.auto = {...cleanAutoSpec(p.auto), was: String(p.auto.was || '')};
+    return paper;
+  });
+  db.pastPapers = (db.pastPapers || []).map(p => ({id: p.id, name: p.name || '未命名练习', added: p.added || {}}));
   if (!db.papers.length) db.papers.push(newPaper());
   if (!db.papers.find(p => p.id === db.currentPaperId)) db.currentPaperId = db.papers[0].id;
   return db;
 }
-function newPaper(name) { return {id: uid(), name: name || '古诗比较鉴赏练习', subtitle: '', blocks: []}; }
+function newPaper(name) { return {id: uid(), name: name || '古诗比较鉴赏练习', subtitle: '', blocks: [], added: {}}; }
 function checkedBackup(value, full = false) {
   const fail = message => { throw new Error(message); };
   const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -22397,11 +22560,24 @@ function checkedBackup(value, full = false) {
     }
   }
   if (d.papers!==undefined) checkArray(d.papers,'试卷');
+  const checkAdded = p => {
+    if (p.added == null) return;
+    if (!plain(p.added) || Object.entries(p.added).some(([key,at]) => !key.includes('/') || !Number.isFinite(at) || at<0)) fail('组卷记录格式无效。');
+  };
+  if (d.pastPapers!=null) {
+    checkArray(d.pastPapers,'已删除试卷的组卷记录');
+    const pastIds=new Set();
+    for (const p of d.pastPapers) {
+      if (!plain(p)) fail('组卷记录格式无效。');
+      checkUnique(p.id,pastIds); checkText(p,['name']); checkAdded(p);
+    }
+  }
   const paperIds = new Set();
   for (const p of d.papers || []) {
     if (!plain(p)) fail('试卷格式无效。');
     if (p.id == null) p.id=uid();
-    checkUnique(p.id,paperIds); checkText(p,['name','subtitle']);
+    checkUnique(p.id,paperIds); checkText(p,['name','subtitle']); checkAdded(p);
+    if (p.auto!=null && !plain(p.auto)) fail('自动组卷设置格式无效。');
     checkArray(p.blocks,'试卷题块');
     const blocks=new Set();
     for (const b of p.blocks) {
@@ -22448,6 +22624,7 @@ function saveLocal() {
 }
 function touch() {
   DB.updatedAt=Math.max(Date.now(),(Number(DB.updatedAt)||0)+1);
+  for (const p of DB.papers) stampPaper(p, Date.now()); // 新选入的题记下今天，移出的题撤销记录
   saveLocal();
   if (fileHandle && fileOK && !protectLocal) writeFile();
   renderStatus();
@@ -22550,12 +22727,11 @@ async function resumeFile() {
 }
 function renderStatus() {
   const el = $('#saveStatus'); if (!el) return;
-  let h = lsOK ? `<span class="ok">● 已自动保存</span> ${lastSaved ? new Date(lastSaved).toLocaleTimeString('zh-CN', {hour12: false}) : ''}`
-               : `<span class="bad">● ${esc(localIssue || '浏览器无法保存，请导出备份')}</span>`;
-  if (fileHandle) h += fileOK ? `<br><span class="ok">${filePending ? '正在写入文件' : '已链接文件'}</span> ${esc(fileHandle.name)}` : `<br><span class="warn">数据文件未同步${fileErr ? '：' + esc(fileErr) : ''}</span>`;
-  else h += `<br><span class="hint">未链接数据文件</span>`;
+  let h = lsOK ? `<span class="ok">已保存${lastSaved ? ' ' + new Date(lastSaved).toLocaleTimeString('zh-CN', {hour12: false, hour: '2-digit', minute: '2-digit'}) : ''}</span>`
+               : `<span class="bad">${esc(localIssue || '浏览器无法保存，请导出备份')}</span>`;
+  if (fileHandle) h += fileOK ? `<br>${filePending ? '正在写入' : '同步到'} ${esc(fileHandle.name)}` : `<br><span class="warn">数据文件未同步${fileErr ? '：' + esc(fileErr) : ''}</span>`;
   el.innerHTML = h;
-  const pc = $('#paperCount'); if (pc) { const n = countPaperItems(curPaper()); pc.textContent = n ? `(${n})` : ''; }
+  const pc = $('#paperCount'); if (pc) { const n = countPaperItems(curPaper()); pc.textContent = n || ''; }
 }
 
 /* =========================================================
@@ -22601,6 +22777,7 @@ function sampleData() {
   const demo = samples.papers[0];
   demo.name = '示例练习 · 读诗与写作';
   demo.blocks = [{qid:poem.id, subs:[poem.subs[1].id]}, {qid:essay.id, subs:[]}];
+  stampPaper(demo, Date.now());
   return samples;
 }
 
@@ -22652,6 +22829,238 @@ function countPaperItems(p) {
   if (!p) return 0;
   return p.blocks.reduce((a, b) => { const q = getQ(b.qid); return a + (!q ? 0 : TYPES[q.type].hasSubs ? b.subs.length : 1); }, 0);
 }
+/* =========================================================
+   组卷记录
+   每份试卷用 added 记下各小题是哪天选入的：{'题目编号/小题编号': 时间}。
+   一份试卷算组过一次，移出即撤销。删除试卷时可把记录留在 pastPapers。
+   ========================================================= */
+const useKey = (qid, sid) => qid + '/' + (sid || '');
+function paperKeys(p) { return p.blocks.flatMap(b => b.subs.length ? b.subs.map(sid => useKey(b.qid, sid)) : [useKey(b.qid)]); }
+function paperBirth(id) { // uid() 的前 8 位是新建时间，旧版试卷靠它补上日期
+  const t = /^[0-9a-z]{9,13}$/.test(id) ? parseInt(id.slice(0, 8), 36) : 0;
+  return t > 1.6e12 && t < 4e12 ? t : 0;
+}
+function stampPaper(p, at) {
+  const known = p.added || {};
+  p.added = Object.fromEntries(paperKeys(p).map(key => [key, Number.isFinite(known[key]) ? known[key] : at]));
+  return p;
+}
+function usageIndex(skipPaper) {
+  const item = new Map(), group = new Map(), seen = new Set();
+  const put = (map, key, use) => { if (map.has(key)) map.get(key).push(use); else map.set(key, [use]); };
+  function scan(p, past) {
+    if (seen.has(p.id)) return;
+    seen.add(p.id);
+    if (p.id === skipPaper) return;
+    const latest = new Map();
+    for (const [key, at] of Object.entries(p.added || {})) {
+      const qid = key.slice(0, key.indexOf('/'));
+      put(item, key, {name: p.name, at, past});
+      latest.set(qid, Math.max(at, latest.get(qid) || 0));
+    }
+    latest.forEach((at, qid) => put(group, qid, {name: p.name, at, past}));
+  }
+  DB.papers.forEach(p => scan(p, false));
+  DB.pastPapers.forEach(p => scan(p, true));
+  for (const map of [item, group]) for (const uses of map.values()) uses.sort((a, b) => b.at - a.at);
+  return {item, group};
+}
+function fmtDay(t) {
+  if (!t) return '';
+  const d = new Date(t), day = `${d.getMonth() + 1}月${d.getDate()}日`;
+  return d.getFullYear() === new Date().getFullYear() ? day : d.getFullYear() + '年' + day;
+}
+function usedMark(uses, word = '组过') {
+  if (!uses?.length) return '';
+  const day = fmtDay(uses[0].at);
+  const tip = uses.map(u => `${fmtDay(u.at) || '日期未记录'}　${u.name}${u.past ? '（试卷已删除）' : ''}`).join('\n');
+  return `<span class="used" title="${esc(tip)}">${word} ${uses.length} 次${day ? (uses.length > 1 ? ' · 最近 ' : ' · ') + day : ''}</span>`;
+}
+function usedLog(uses) {
+  if (!uses?.length) return '';
+  return `<ul class="used-log" aria-label="组卷记录">${uses.map(u => `<li><time>${fmtDay(u.at) || '日期未记录'}</time><span>${esc(u.name)}${u.past ? '（试卷已删除）' : ''}</span></li>`).join('')}</ul>`;
+}
+
+/* =========================================================
+   自动组卷
+   ========================================================= */
+const AUTO_ORDER = ['modern', 'classical', 'poetry', 'recitation', 'language', 'essay']; // 高考卷的题型顺序
+const AUTO_KEY = 'shiti-auto-paper-v1';
+const AUTO_USUAL = {modern: 2, classical: 1, poetry: 1, recitation: 1, language: 1, essay: 1};
+let autoSpec = null;
+const DEFAULT_PAPER_NAMES = ['古诗比较鉴赏练习', '新试卷'];
+
+function cleanAutoSpec(v) {
+  const count = n => Math.max(0, Math.min(99, Math.floor(Number(n)) || 0));
+  return {
+    unit: v?.unit === 'sub' ? 'sub' : 'group',
+    pick: ['only', 'any'].includes(v?.pick) ? v.pick : 'prefer',
+    counts: Object.fromEntries(AUTO_ORDER.map(t => [t, count(v?.counts?.[t])]))
+  };
+}
+const autoUnit = (type, unit) => unit === 'sub' || !TYPES[type].hasSubs ? '道' : '组';
+const autoPool = type => DB.questions.filter(q => q.type === type && (!TYPES[type].hasSubs || q.subs.length));
+function autoStock(type, unit, usage) {
+  const pool = autoPool(type);
+  if (unit === 'sub' && TYPES[type].hasSubs) {
+    const keys = pool.flatMap(q => q.subs.map(s => useKey(q.id, s.id)));
+    return {all: keys.length, fresh: keys.filter(key => !usage.item.has(key)).length};
+  }
+  return {all: pool.length, fresh: pool.filter(q => !usage.group.has(q.id)).length};
+}
+function shuffled(list, rand) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+const byRank = (a, b) => { for (let i = 0; i < a.rank.length; i++) if (a.rank[i] !== b.rank[i]) return a.rank[i] - b.rank[i]; return 0; };
+// current 是正在重抽的试卷：它自己的记录不算用过，但会尽量换成别的题。
+function autoPick(spec, current, rand = Math.random) {
+  const usage = usageIndex(current?.id);
+  const mine = new Set(current ? paperKeys(current) : []);
+  const blocks = [], short = [];
+  for (const type of AUTO_ORDER) {
+    const want = spec.counts[type];
+    if (!want) continue;
+    const pool = shuffled(autoPool(type), rand), T = TYPES[type];
+    let got = 0;
+    if (spec.unit === 'sub' && T.hasSubs) {
+      const chosen = pool.flatMap(q => q.subs.map(s => {
+        const key = useKey(q.id, s.id), n = usage.item.get(key)?.length || 0;
+        return {q, id: s.id, n, rank: [spec.pick === 'any' ? 0 : n, mine.has(key) ? 1 : 0]};
+      })).filter(x => spec.pick !== 'only' || !x.n).sort(byRank).slice(0, want);
+      got = chosen.length;
+      for (const q of new Set(chosen.map(x => x.q))) {
+        const ids = new Set(chosen.filter(x => x.q === q).map(x => x.id));
+        blocks.push({qid: q.id, subs: q.subs.map(s => s.id).filter(id => ids.has(id))});
+      }
+    } else {
+      const chosen = pool.map(q => {
+        const uses = usage.group.get(q.id) || [];
+        const again = [...mine].some(key => key.startsWith(q.id + '/')) ? 1 : 0;
+        return {q, n: uses.length, rank: spec.pick === 'any' ? [0, again] : [uses.length, again, uses[0]?.at || 0]};
+      }).filter(x => spec.pick !== 'only' || !x.n).sort(byRank).slice(0, want);
+      got = chosen.length;
+      for (const {q} of chosen) blocks.push({qid: q.id, subs: T.hasSubs ? q.subs.map(s => s.id) : []});
+    }
+    if (got < want) short.push(`${T.label}只有 ${got} ${autoUnit(type, spec.unit)}`);
+  }
+  return {blocks, short};
+}
+function autoSummary(spec) {
+  return AUTO_ORDER.filter(t => spec.counts[t]).map(t => `${TYPES[t].short} ${spec.counts[t]} ${autoUnit(t, spec.unit)}`).join('、');
+}
+function autoPaperName() {
+  const base = '自动组卷 ' + fmtDay(Date.now()), names = new Set(DB.papers.map(p => p.name));
+  let name = base;
+  for (let n = 2; names.has(name); n++) name = `${base}（${n}）`;
+  return name;
+}
+function fillAutoPaper(p, spec, picked) {
+  p.blocks = picked.blocks;
+  p.auto = {...cleanAutoSpec(spec), was: paperKeys(p).join(' ')};
+}
+function createAutoPaper() {
+  if (!AUTO_ORDER.some(t => autoSpec.counts[t])) return toast('请先填写要抽的题目数量');
+  const picked = autoPick(autoSpec, null);
+  if (!picked.blocks.length) return toast(autoSpec.pick === 'only' ? '没有还没组过的题了，可改选「优先没组过的」' : '题库里还没有这些题型的题目');
+  try { localStorage.setItem(AUTO_KEY, JSON.stringify(autoSpec)); } catch {}
+  let p = curPaper();
+  if (p.blocks.length) { p = newPaper(autoPaperName()); DB.papers.push(p); DB.currentPaperId = p.id; }
+  else if (DEFAULT_PAPER_NAMES.includes(p.name)) p.name = autoPaperName();
+  fillAutoPaper(p, autoSpec, picked);
+  ui.view = 'paper'; touch(); closePanel(); render(); window.scrollTo?.(0, 0);
+  toast(`已组成 ${countPaperItems(p)} 道小题` + (picked.short.length ? '。' + picked.short.join('，') : ''));
+}
+function rerollPaper() {
+  const p = curPaper();
+  if (!p.auto) return;
+  if (paperKeys(p).join(' ') !== p.auto.was && !confirm('这份试卷抽好后又调整过。重新抽题会替换现在的全部题目，继续？')) return;
+  const picked = autoPick(p.auto, p);
+  if (!picked.blocks.length) return toast('没有可抽的题目了');
+  fillAutoPaper(p, p.auto, picked);
+  touch(); render(); toast('已换一套题');
+}
+function swapBlock(i, rand = Math.random) {
+  const p = curPaper(), b = p.blocks[i], old = b && getQ(b.qid);
+  if (!old) return;
+  const T = TYPES[old.type], usage = usageIndex(p.id), taken = new Set(p.blocks.map(x => x.qid));
+  const [next] = shuffled(autoPool(old.type).filter(q => !taken.has(q.id)), rand)
+    .map(q => ({q, rank: [usage.group.get(q.id)?.length || 0]})).sort(byRank);
+  if (!next) return toast(`题库里没有别的${T.label}题可换`);
+  const q = next.q;
+  let subs = T.hasSubs ? q.subs.map(s => s.id) : [];
+  if (T.hasSubs && b.subs.length < old.subs.length) {
+    const keep = new Set(subs.map(id => ({id, rank: [usage.item.get(useKey(q.id, id))?.length || 0]})).sort(byRank).slice(0, b.subs.length).map(x => x.id));
+    subs = subs.filter(id => keep.has(id));
+  }
+  p.blocks[i] = {qid: q.id, subs};
+  touch(); render(); toast('已换成 ' + T.title(q));
+}
+
+/* ---------- 弹出面板 ---------- */
+function openPanel(html) {
+  const panel = $('#panel');
+  panel.innerHTML = html;
+  if (!panel.open) panel.showModal?.();
+}
+function closePanel() { $('#panel').close?.(); }
+const sheetHead = title => `<div class="sheet-head"><h2 id="panel-title">${title}</h2><button type="button" class="icon" data-act="panelClose" aria-label="关闭">${icon('x')}</button></div>`;
+function autoNote(type, usage) {
+  const {all, fresh} = autoStock(type, autoSpec.unit, usage), u = autoUnit(type, autoSpec.unit);
+  const limit = autoSpec.pick === 'only' ? fresh : all;
+  if (!all) return {all, over: false, text: '题库里还没有'};
+  if (autoSpec.counts[type] > limit) return {all, over: true, text: limit ? `只有 ${limit} ${u}${autoSpec.pick === 'only' ? '没组过' : ''}，会全部选入` : '都已经组过了'};
+  return {all, over: false, text: `共 ${all} ${u}` + (fresh === all ? '' : fresh ? `，${fresh} ${u}没组过` : '，都组过')};
+}
+function autoRowsHTML() {
+  const usage = usageIndex();
+  return AUTO_ORDER.map(t => {
+    const note = autoNote(t, usage), off = note.all ? '' : 'disabled';
+    return `<div class="auto-row ${note.all ? '' : 'none'}"><label for="auto-${t}">${TYPES[t].label}<small class="${note.over ? 'over' : ''}" data-auto-note="${t}">${note.text}</small></label>
+      <div class="stepper"><button type="button" data-act="autoStep" data-t="${t}" data-n="-1" aria-label="${TYPES[t].label}减少" ${off}>${icon('minus')}</button><input id="auto-${t}" data-auto="${t}" type="number" inputmode="numeric" min="0" max="99" value="${autoSpec.counts[t]}" ${off}><button type="button" data-act="autoStep" data-t="${t}" data-n="1" aria-label="${TYPES[t].label}增加" ${off}>${icon('plus')}</button></div></div>`;
+  }).join('');
+}
+function openAuto() {
+  if (!DB.questions.length) return toast('题库还是空的，先导入或新建题目');
+  if (!autoSpec) {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(AUTO_KEY)); } catch {}
+    autoSpec = cleanAutoSpec(saved || {counts: Object.fromEntries(AUTO_ORDER.map(t => [t, Math.min(AUTO_USUAL[t], autoPool(t).length)]))});
+  }
+  for (const t of AUTO_ORDER) if (!autoPool(t).length) autoSpec.counts[t] = 0;
+  const radio = (name, value, label) => `<label><input type="radio" name="${name}" value="${value}" ${autoSpec[name === 'autoUnit' ? 'unit' : 'pick'] === value ? 'checked' : ''}>${label}</label>`;
+  const p = curPaper();
+  openPanel(`<form class="sheet" id="autoForm">${sheetHead('自动组卷')}<p>填好每种题型要几组，从题库里随机抽。</p>
+    <div class="auto-rows" id="autoRows">${autoRowsHTML()}</div>
+    <fieldset class="choice"><legend>数量按</legend><div class="seg">${radio('autoUnit', 'group', '整组材料')}${radio('autoUnit', 'sub', '单道小题')}</div></fieldset>
+    <fieldset class="choice"><legend>组过的题</legend><div class="seg">${radio('autoPick', 'prefer', '尽量不用')}${radio('autoPick', 'only', '一定不用')}${radio('autoPick', 'any', '不限')}</div></fieldset>
+    <div class="sheet-foot"><span class="hint">${p.blocks.length ? '会新建一份试卷，现有试卷不变。' : `题目会放进空白试卷「${esc(DEFAULT_PAPER_NAMES.includes(p.name) ? autoPaperName() : p.name)}」。`}</span><button class="pri">生成试卷</button></div></form>`);
+}
+function refreshAutoNotes() {
+  const usage = usageIndex();
+  document.querySelectorAll('[data-auto-note]').forEach(el => {
+    const note = autoNote(el.dataset.autoNote, usage);
+    el.textContent = note.text; el.classList.toggle('over', note.over);
+  });
+}
+function stepAuto(type, n) {
+  autoSpec.counts[type] = Math.max(0, Math.min(99, autoSpec.counts[type] + n));
+  $('#auto-' + type).value = autoSpec.counts[type];
+  refreshAutoNotes();
+}
+function askDeletePaper(p) {
+  const n = countPaperItems(p);
+  openPanel(`<div class="sheet">${sheetHead('删除试卷')}<p>「${esc(p.name)}」${n ? `有 ${n} 道小题。题库里的题目不受影响。这些题的组卷记录要留着吗？` : '还没有题目，可以直接删除。'}</p>
+    <div class="sheet-foot">${n ? '<button type="button" data-act="delPaperNow">删除试卷和记录</button><button type="button" class="pri" data-act="delPaperNow" data-keep="1">删除试卷，保留记录</button>' : '<button type="button" class="pri" data-act="delPaperNow">删除试卷</button>'}</div></div>`);
+}
+function deletePaper(p, keep) {
+  if (keep) DB.pastPapers.push({id: p.id, name: p.name, added: p.added});
+  DB.papers = DB.papers.filter(x => x !== p);
+  if (!DB.papers.length) DB.papers.push(newPaper());
+  DB.currentPaperId = DB.papers[0].id;
+}
+
 const outputModes = {
   student: {label: '学生版', hint: '题目和作答区'},
   answers: {label: '答案解析版', hint: '按学生卷题号列出答案和解析'},
@@ -22678,6 +23087,9 @@ function groupHeading(q, first, last) {
   const range = first === last ? first : first + '～' + last;
   if (q.type === 'poetry') return `阅读下面的诗歌，完成第 ${range} 题。`;
   return `${esc(q.title || TYPES[q.type].label)}（第 ${range} 题）`;
+}
+function indentedLines(text, cls) {
+  return String(text).split(/\r?\n/).filter(line => line.trim()).map(line => `<p class="${cls}">${esc(line.trim())}</p>`).join('');
 }
 function groupMaterial(q) {
   if (q.type === 'poetry') return poemMaterial(q);
@@ -22821,18 +23233,18 @@ function attachBoardControls() {
 function boardDocument(p) {
   const slides = boardSlides(p);
   const css = `
-    :root{color-scheme:light;--song:"宋体","SimSun","Songti SC","STSong",serif;--kai:"楷体","KaiTi","Kaiti SC","STKaiti","KaiTi_GB2312","楷体_GB2312",serif;font:10.5pt/1.65 var(--song);color:#20332c;background:#f6f5ef}*{box-sizing:border-box}
+    :root{color-scheme:light;--song:"宋体","SimSun","Songti SC","STSong",serif;--kai:"楷体","KaiTi","Kaiti SC","STKaiti","KaiTi_GB2312","楷体_GB2312",serif;font:10.5pt/1.65 var(--song);color:#17191c;background:#eceef0}*{box-sizing:border-box}
     body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
-    [hidden]{display:none!important}header,footer{padding:clamp(10px,1.8vh,22px) clamp(14px,4vw,72px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fcfbf7}
-    header{border-bottom:1px solid #cdd7cd}header h1{margin:0;font-size:inherit;line-height:1.3;overflow-wrap:anywhere}header p{margin:.2rem 0 0;color:#526a5d}
-    button,select,option{font:inherit}button,select{cursor:pointer;border:1px solid #aabeb0;border-radius:8px;padding:.45em .85em;background:#fffdf7;color:#234134}button:hover,select:hover{border-color:#477459}button:focus-visible,select:focus-visible,main:focus-visible{outline:3px solid #b66b37;outline-offset:2px}button:disabled{opacity:.35;cursor:default}
-    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#toggle-answer{background:#2a5844;border-color:#2a5844;color:white}main{overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,3.7vh,58px) clamp(12px,4vw,80px)}
-    .slide{max-width:44em;margin:0 auto;background:#fffefa;padding:clamp(18px,3.5vw,72px);border:1px solid #d9ddcf;border-radius:16px;overflow-wrap:anywhere}.slide p{margin:.35em 0}
-    .board-material{max-width:44em;margin:0 auto .6em;padding:.7em 1.25em;background:#fffefa;border:1px solid #d9ddcf;border-radius:12px;overflow-wrap:anywhere}.board-material summary{cursor:pointer;color:#32594b;font-weight:bold}.board-material .mat{white-space:pre-wrap;text-indent:2em}
-    .intro{line-height:1.4;color:#5e7167;margin-bottom:.95em!important}.pt,.pa,.pl,.essay-material{font-family:var(--kai)}.pt,.pa,.pl{text-align:center}.pa,.note{color:#4c6056}.q{font-weight:400;margin-top:1em!important}.q strong{font-weight:700}.opt{font-weight:400;padding-left:1.4em;text-indent:-1.4em}.ans{line-height:1.7;border-left:5px solid #58876d;background:#ebf1e8;padding:.65em 1em;margin-top:1.1em!important}.answers-hidden .ans{display:none}
-    footer{border-top:1px solid #cdd7cd}#position{font-variant-numeric:tabular-nums}footer .actions{margin-left:auto}
+    [hidden]{display:none!important}header,footer{padding:clamp(10px,1.8vh,22px) clamp(14px,4vw,72px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff}
+    header{border-bottom:1px solid #e7e9eb}header h1{margin:0;font-size:inherit;line-height:1.3;overflow-wrap:anywhere}header p{margin:.2rem 0 0;color:#697078}
+    button,select,option{font:inherit}button,select{cursor:pointer;border:1px solid #d2d6da;border-radius:8px;padding:.45em .85em;background:#fff;color:#17191c}button:hover,select:hover{border-color:#8b9198}button:focus-visible,select:focus-visible,main:focus-visible{outline:2px solid #17191c;outline-offset:2px}button:disabled{opacity:.35;cursor:default}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#toggle-answer{background:#17191c;border-color:#17191c;color:white}main{overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,3.7vh,58px) clamp(12px,4vw,80px)}
+    .slide{max-width:44em;margin:0 auto;background:#fff;padding:clamp(18px,3.5vw,72px);border:0;border-radius:16px;overflow-wrap:anywhere}.slide p{margin:.35em 0}
+    .board-material{max-width:44em;margin:0 auto .6em;padding:.7em 1.25em;background:#fff;border:0;border-radius:12px;overflow-wrap:anywhere}.board-material summary{cursor:pointer;color:#17191c;font-weight:bold}.board-material .mat{white-space:pre-wrap;text-indent:2em}
+    .intro{line-height:1.4;color:#697078;margin-bottom:.95em!important}.pt,.pa,.pl,.essay-material{font-family:var(--kai)}.pt,.pa,.pl{text-align:center}.pa,.note{color:#697078}.q{font-weight:400;margin-top:1em!important}.q strong{font-weight:700}.opt{font-weight:400;padding-left:1.4em;text-indent:-1.4em}.ans{line-height:1.7;background:#fcf0ed;border-radius:10px;padding:.65em 1em;margin-top:1.1em!important}.answers-hidden .ans{display:none}
+    footer{border-top:1px solid #e7e9eb}#position{font-variant-numeric:tabular-nums}footer .actions{margin-left:auto}
     @media(max-width:650px){header,footer{gap:5px;padding:8px 12px}.actions{gap:5px}.slide{padding:16px}.actions button,select{padding:.35em .55em}}
-    @media print{body{height:auto;display:block}header{padding:0}header .actions,footer{display:none}main{overflow:visible;padding:0}.slide,.slide[hidden]{display:block!important;max-width:none;border:0;padding:1cm 0;border-radius:0;break-before:page}.board-material,.board-material[hidden]{display:block!important;max-width:none;border:0;padding:.5cm 0;break-before:page}.board-material+.slide,.board-material:first-child,.slide:first-child{break-before:auto}.answers-hidden .ans{display:block}.ans{border-color:#999}}
+    @media print{body{height:auto;display:block}header{padding:0}header .actions,footer{display:none}main{overflow:visible;padding:0}.slide,.slide[hidden]{display:block!important;max-width:none;border:0;padding:1cm 0;border-radius:0;break-before:page}.board-material,.board-material[hidden]{display:block!important;max-width:none;border:0;padding:.5cm 0;break-before:page}.board-material+.slide,.board-material:first-child,.slide:first-child{break-before:auto}.answers-hidden .ans{display:block}.ans{background:none;padding:.65em 0}}
   `;
   const title = esc(p.name || '未命名练习');
   const options = slides.map((_, i) => `<option>第 ${i + 1} 题</option>`).join('');
@@ -23098,7 +23510,7 @@ function handleJSONFile(text, mode='merge') {
       if (o!==null && typeof o==='object') return Object.fromEntries(Object.keys(o).sort().map(k=>[k,canonical(o[k])]));
       return o;
     };
-    const signature=o=>{const copy={...o}; delete copy.id; delete copy.updated; delete copy.created; return JSON.stringify(canonical(copy));};
+    const signature=o=>{const copy={...o}; for (const k of ['id','updated','created','added','auto']) delete copy[k]; return JSON.stringify(canonical(copy));};
     const mergeOne=(item,list)=>{
       const current=list.find(x=>x.id===item.id);
       if (current) {
@@ -23112,8 +23524,21 @@ function handleJSONFile(text, mode='merge') {
     const idMap=new Map();
     for (const q of loaded.questions) idMap.set(q.id,mergeOne(q,DB.questions));
     for (const p of loaded.papers) {
-      for (const b of p.blocks) b.qid=idMap.get(b.qid);
+      const added=p.added;
+      p.added={};
+      for (const b of p.blocks) {
+        const from=b.qid;
+        b.qid=idMap.get(from);
+        for (const sid of b.subs.length ? b.subs : ['']) p.added[useKey(b.qid,sid)]=added[useKey(from,sid)];
+      }
       mergeOne(p,DB.papers);
+    }
+    const known=new Set([...DB.papers,...DB.pastPapers].map(p=>p.id));
+    for (const p of loaded.pastPapers) if (!known.has(p.id)) {
+      DB.pastPapers.push({...p,added:Object.fromEntries(Object.entries(p.added).map(([key,at])=>{
+        const cut=key.indexOf('/');
+        return [useKey(idMap.get(key.slice(0,cut)) || key.slice(0,cut),key.slice(cut+1)),at];
+      }))});
     }
   }
   touch(); render(); toast(mode==='restore'?'备份已恢复':'已合并题目与试卷');
@@ -23126,7 +23551,7 @@ function exportBackup() {
 /* =========================================================
    界面
    ========================================================= */
-let ui = {view: 'bank', type: 'all', tags: [], kw: '', year: '', region: '', showAns: false, mode: 'student', pending: null};
+let ui = {view: 'bank', type: 'all', tags: [], kw: '', year: '', region: '', used: '', moreTags: false, showAns: false, mode: 'student', pending: null};
 let draft = null; // 正在编辑的题
 
 function allTags(q) { const s = new Set(q.tags); (q.subs || []).forEach(x => x.tags.forEach(t => s.add(t))); return [...s]; }
@@ -23176,15 +23601,19 @@ function bankSideHTML() {
   const pool = qs.filter(q => ui.type === 'all' || q.type === ui.type);
   const cnt = Object.create(null); pool.forEach(q => allTags(q).forEach(t => cnt[t] = (cnt[t] || 0) + 1));
   const tags = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b, 'zh'));
+  const shown = ui.moreTags ? tags : tags.filter((t, i) => i < 18 || ui.tags.includes(t));
   const years = [...new Set(qs.map(q => q.meta.year).filter(Boolean))].sort().reverse();
   const regions = [...new Set(qs.map(q => q.meta.region).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh'));
   const sel = (name, arr, cur, all) => `<select data-act="${name}" aria-label="${esc(all)}"><option value="">${all}</option>${arr.map(v => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+  const uses = usageIndex().group, usedCount = pool.filter(q => uses.has(q.id)).length;
+  const usedBtns = [['', '不限', pool.length], ['no', '没组过', pool.length - usedCount], ['yes', '组过', usedCount]]
+    .map(([v, l, n]) => `<button data-act="used" data-v="${v}" class="${ui.used === v ? 'on' : ''}">${l} <span class="hint">${n}</span></button>`).join('');
   return `<h3>题型</h3><div class="typebtns">${typeBtns}</div>
-    <h3>考点 / 标签 <span class="hint">（可多选，同时满足）</span></h3>
-    <div class="chips">${tags.map(t => `<button type="button" aria-pressed="${ui.tags.includes(t)}" class="chip ${ui.tags.includes(t) ? 'on' : ''}" data-act="tag" data-tag="${esc(t)}">${esc(t)}<small>${cnt[t]}</small></button>`).join('') || '<span class="hint">暂无</span>'}</div>
-    <h3>年份</h3>${sel('year', years, ui.year, '全部年份')}
-    <h3>地区</h3>${sel('region', regions, ui.region, '全部地区')}
-    ${(ui.tags.length || ui.year || ui.region || ui.kw || ui.type !== 'all') ? '<p><button class="small" data-act="clearFilter">清除全部筛选</button></p>' : ''}`;
+    <h3>组卷记录</h3><div class="typebtns">${usedBtns}</div>
+    ${tags.length ? `<h3>考点（可多选）</h3>
+    <div class="chips">${shown.map(t => `<button type="button" aria-pressed="${ui.tags.includes(t)}" class="chip ${ui.tags.includes(t) ? 'on' : ''}" data-act="tag" data-tag="${esc(t)}">${esc(t)}<small>${cnt[t]}</small></button>`).join('')}</div>
+    ${tags.length > 18 ? `<button type="button" class="link" data-act="moreTags">${ui.moreTags ? '收起' : `全部 ${tags.length} 个考点`}</button>` : ''}` : ''}
+    ${years.length || regions.length ? `<h3>来源</h3><div class="pair">${sel('year', years, ui.year, '全部年份')}${sel('region', regions, ui.region, '全部地区')}</div>` : ''}`;
 }
 const openedQuestions = new Set();
 
@@ -23193,14 +23622,15 @@ function externalSource(q) {
   if (!raw) return '';
   try {
     const url = new URL(raw);
-    if (['http:','https:'].includes(url.protocol)) return `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">查看原题 ↗</a>`;
+    if (['http:','https:'].includes(url.protocol)) return `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">查看原题</a>`;
   } catch {}
   return '';
 }
 
 function bankListHTML() {
-  const list = DB.questions.filter(matchQ).sort((a, b) => b.updated - a.updated);
-  const ctx = {kws: kwsOf(), inPaper, subHit, showAns: ui.showAns};
+  const uses = usageIndex();
+  const list = DB.questions.filter(q => matchQ(q) && (!ui.used || uses.group.has(q.id) === (ui.used === 'yes'))).sort((a, b) => b.updated - a.updated);
+  const ctx = {kws: kwsOf(), inPaper, subHit, showAns: ui.showAns, uses};
   const excerpt = q => q.type === 'poetry' ? q.poems.map(p => p.text.split('\n')[0]).filter(Boolean).join('　／　') : q.material.replace(/\s+/g, ' ');
   const cards = list.map(q => {
     const T = TYPES[q.type];
@@ -23212,23 +23642,24 @@ function bankListHTML() {
     const picked = selected ? (T.hasSubs ? selected.subs.length : 1) : 0;
     return `<article class="question ${q.type === 'essay' ? 'writing' : 'verse'}">
       <button type="button" class="q-summary" data-act="openQuestion" data-q="${id}" aria-expanded="${open}" aria-controls="qbody-${id}">
-        <span class="q-row"><span class="category">${esc(T.label)}</span><span class="q-amount">${picked ? '已选 '+picked+' / ' : ''}${n} 小题</span></span>
+        <span class="q-row"><span class="q-kind"><span class="category">${esc(T.label)}</span><span class="q-amount">${n} 小题</span></span>
+          <span class="q-marks">${usedMark(uses.group.get(q.id))}${picked ? `<span class="picked">已选${n > 1 ? ` ${picked} / ${n}` : ''}</span>` : ''}</span></span>
         <span class="q-title">${hl(T.title(q),ctx.kws)}</span>
         <span class="q-snippet">${hl(summary.slice(0,120),ctx.kws)}${summary.length > 120 ? '…' : ''}</span>
-        <span class="q-foot"><span class="q-foot-info">${esc(metaLine(q) || '待填写出处')}${q.tags.length ? '　·　'+q.tags.map(esc).join(' / ') : ''}</span><span class="fold-label">${open ? '收起题目 ﹀' : '展开题目 ›'}</span></span>
+        <span class="q-foot"><span class="q-foot-info">${esc(metaLine(q) || '待填写出处')}${q.tags.length ? '　·　'+q.tags.map(esc).join(' / ') : ''}</span><span class="fold-label">${open ? '收起' : '展开'}${icon('next')}</span></span>
       </button>
       ${open ? `<div class="q-details" id="qbody-${id}">
-        <div class="acts">${externalSource(q)}
-          ${T.hasSubs && n>1 ? `<button class="small" data-act="addAll" data-q="${id}">整组加入试卷</button>` : ''}
+        <div class="acts">
+          ${T.hasSubs && n>1 ? `<button class="small pri" data-act="addAll" data-q="${id}">整组加入试卷</button>` : ''}
           <button class="small" data-act="edit" data-q="${id}">编辑</button>
           <button class="small" data-act="dup" data-q="${id}">复制</button>
-          <button class="small danger" data-act="del" data-q="${id}">删除</button>
-        </div>${examSources(q)}${T.card(q,ctx)}</div>` : ''}
+          <button class="small danger" data-act="del" data-q="${id}">删除</button>${externalSource(q)}
+        </div>${usedLog(uses.group.get(q.id))}${examSources(q)}${T.card(q,ctx)}</div>` : ''}
     </article>`;
   }).join('');
-  return `<div class="listbar"><span>找到 <strong>${list.length}</strong> 条资料</span>
-    <label><input type="checkbox" data-act="showAns" ${ui.showAns ? 'checked' : ''}> 展开题目时显示答案</label></div>` +
-    (cards || '<div class="empty">这里还没有匹配的题目。可以清除筛选，或在上方新建题目。</div>');
+  return `<div class="listbar"><span>找到 <strong>${list.length}</strong> 条资料${(ui.tags.length || ui.year || ui.region || ui.kw || ui.used || ui.type !== 'all') ? '<button type="button" class="link" data-act="clearFilter">清除筛选</button>' : ''}</span>
+    <label><input type="checkbox" data-act="showAns" ${ui.showAns ? 'checked' : ''}>展开时显示答案</label></div>` +
+    (cards || '<div class="empty">没有匹配的题目。可以清除筛选，或在上方新建题目。</div>');
 }
 
 // A browser batch keeps file handles only while the teacher is reviewing that batch.
@@ -23320,8 +23751,8 @@ function dropControls(){
   const disabled=dropBusy?' disabled':'';
   const current=dropLastBatch && dropLastBatch.review===examReview;
   return `<section class="drop-zone" data-drop-zone aria-label="导入本地试卷">
-    <div class="drop-zone-info"><strong>将试卷和答案拖到这里</strong><span>PDF / DOCX · 按题型自动切题</span></div>
-    <div class="drop-zone-actions"><button type="button" data-act="dropChoose" data-drop-control${disabled}>选择文件</button>
+    <div class="drop-zone-info">${icon('upload')}<strong>将试卷和答案拖到这里</strong><span>PDF 或 DOCX，按题型自动切题</span></div>
+    <div class="drop-zone-actions"><button type="button" class="small" data-act="dropChoose" data-drop-control${disabled}>选择文件</button>
     <button type="button" class="small" data-act="dropFolder" data-drop-control${disabled}>选择文件夹</button>
     ${ui.view==='bank'&&examReview?'<button type="button" class="small" data-act="dropReview">查看上次识别结果</button>':''}</div>
     ${dropScopeHTML(current)}
@@ -23517,56 +23948,52 @@ document.addEventListener('drop',async e=>{
 });
 
 function viewBank() {
-  
-  return `<div class="bank-title"><div><h2>我的题库</h2><p><span id="bankStats">${bankStats()}</span></p></div>
-    <div class="new-buttons"><select id="newQuestionType" aria-label="新建题型">${TYPE_ORDER.map(t=>`<option value="${t}" ${t===ui.type?'selected':''}>${esc(TYPES[t].label)}</option>`).join('')}</select>
-    <button class="pri" data-act="newFromType">＋ 新建题目</button></div></div>
+  return `<div class="bank-title"><div><h2>我的题库</h2><p id="bankStats">${bankStats()}</p></div>
+    <div class="new-buttons"><div class="new-type"><select id="newQuestionType" aria-label="新建题型">${TYPE_ORDER.map(t=>`<option value="${t}" ${t===ui.type?'selected':''}>${esc(TYPES[t].label)}</option>`).join('')}</select>
+    <button data-act="newFromType">${icon('plus')}新建</button></div><button class="pri" data-act="autoOpen">${icon('shuffle')}自动组卷</button></div></div>
     ${dropControls()}
     <div class="bank"><aside class="panel" id="bankSide">${bankSideHTML()}</aside>
-    <section class="bank-main"><div class="search-field"><label for="kw">检索</label><input id="kw" type="search" autocomplete="off" placeholder="搜索篇名、题干、答案或解析…" value="${esc(ui.kw)}"></div>
+    <section class="bank-main"><div class="search-field"><label for="kw"><span class="sr">检索</span>${icon('search')}</label><input id="kw" type="search" autocomplete="off" placeholder="搜索篇名、题干、答案或解析" value="${esc(ui.kw)}"></div>
     <div id="bankList">${bankListHTML()}</div></section></div>`;
 }
 
 
 function viewPaper() {
-  const p = curPaper();
+  const p = curPaper(), others = usageIndex(p.id);
   let n = 1;
+  const act = (a, name, label, extra, off) => `<button class="icon ${name === 'x' ? 'danger' : ''}" data-act="${a}" ${extra} aria-label="${label}" title="${label}" ${off ? 'disabled' : ''}>${icon(name)}</button>`;
   const blocks = p.blocks.map((b, i) => {
     const q = getQ(b.qid); if (!q) return '';
-    const T = TYPES[q.type];
-    const mv = `<button class="small" data-act="pUp" data-i="${i}" ${i ? '' : 'disabled'}>↑</button><button class="small" data-act="pDown" data-i="${i}" ${i < p.blocks.length - 1 ? '' : 'disabled'}>↓</button><button class="small danger" data-act="pDel" data-i="${i}">移出</button>`;
-    if (!T.hasSubs) return `<div class="pblock"><div class="ph"><span class="n" style="color:var(--c);font-weight:600">${n++}．</span><span class="badge ${T.cls}">${T.short}</span><span class="t">${esc(T.title(q))}</span>${mv}</div></div>`;
+    const T = TYPES[q.type], at = `data-i="${i}"`;
+    const head = `<div class="pmeta"><span>${T.label}</span>${usedMark(others.group.get(q.id), '另组过')}<span class="pacts">${act('pSwap', 'shuffle', '换一题', at)}${act('pUp', 'up', '上移', at, !i)}${act('pDown', 'down', '下移', at, i === p.blocks.length - 1)}${act('pDel', 'x', '移出', at)}</span></div>`;
+    const title = esc(T.title(q));
+    if (!T.hasSubs) return `<div class="pblock">${head}<div class="ph"><span class="n">${n++}</span><span class="t" title="${title}">${title}</span></div></div>`;
     const subs = b.subs.map((sid, j) => {
       const s = q.subs.find(x => x.id === sid); if (!s) return '';
-      return `<div class="psub"><span class="n">${n++}．</span><span class="t" title="${esc(s.stem)}">${esc(s.stem)}</span>
-        <button class="small" data-act="sUp" data-i="${i}" data-j="${j}" ${j ? '' : 'disabled'}>↑</button><button class="small" data-act="sDown" data-i="${i}" data-j="${j}" ${j < b.subs.length - 1 ? '' : 'disabled'}>↓</button><button class="small danger" data-act="sDel" data-i="${i}" data-j="${j}">×</button></div>`;
+      const where = `${at} data-j="${j}"`;
+      return `<div class="psub"><span class="n">${n++}</span><span class="t" title="${esc(s.stem)}">${esc(s.stem)}</span><span class="pacts">${b.subs.length > 1 ? act('sUp', 'up', '小题上移', where, !j) + act('sDown', 'down', '小题下移', where, j === b.subs.length - 1) : ''}${act('sDel', 'x', '移出小题', where)}</span></div>`;
     }).join('');
-    return `<div class="pblock"><div class="ph"><span class="badge ${T.cls}">${T.short}</span><span class="t">${esc(T.title(q))}</span>${mv}</div>${subs}</div>`;
+    return `<div class="pblock">${head}<div class="ph"><span class="t" title="${title}">${title}</span></div>${subs}</div>`;
   }).join('');
-  return `<div class="paperwrap">
+  const board = ui.mode === 'board';
+  return `<div class="bank-title"><div><h2>组卷与导出</h2><p>${p.blocks.length ? `共 ${countPaperItems(p)} 道小题，题号自动编排` : '先选题，再导出讲义'}</p></div>
+    <div class="new-buttons"><button data-act="autoOpen">${icon('shuffle')}自动组卷</button></div></div>
+  <div class="paperwrap">
     <section>
-      <div class="box" style="padding:12px 14px">
-        <div class="toolbar" style="margin:0 0 6px">
-          <select data-act="pickPaper" style="flex:1">${DB.papers.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}（${countPaperItems(x)}题）</option>`).join('')}</select>
-          <button class="small" data-act="newPaper">新建试卷</button>
-          <button class="small" data-act="dupPaper">复制</button>
-          <button class="small danger" data-act="delPaper">删除</button>
-        </div>
-        <label class="f"><span>试卷标题</span><input data-act="pName" value="${esc(p.name)}"></label>
-        <label class="f"><span>副标题（可不填，例如：高二（3）班 · 第5课时）</span><input data-act="pSub" value="${esc(p.subtitle)}"></label>
-      </div>
-      ${blocks || '<div class="empty">还没有选题。到“题库”里点“＋ 加入组卷”。<br>阅读题、诗歌题、语用和默写都可以只选其中一道小题。</div>'}
-      ${p.blocks.length ? '<p class="hint">题号会自动编排。同一首诗选中的多道小题会放在一起，诗文只印一次。</p>' : ''}
+      <select data-act="pickPaper" aria-label="切换试卷">${DB.papers.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}（${countPaperItems(x)}题）</option>`).join('')}</select>
+      <div class="paper-tools"><button class="small" data-act="newPaper">新建试卷</button><button class="small" data-act="dupPaper">复制</button><button class="small danger" data-act="delPaper">删除</button></div>
+      <label class="f"><span>试卷标题</span><input data-act="pName" value="${esc(p.name)}"></label>
+      <label class="f"><span>副标题（可不填）</span><input data-act="pSub" value="${esc(p.subtitle)}" placeholder="例如：高二（3）班 · 第5课时"></label>
+      ${p.auto && p.blocks.length ? `<div class="auto-note"><span>自动抽题：${autoSummary(p.auto)}</span><button class="small" data-act="autoAgain">${icon('shuffle')}换一套</button></div>` : ''}
+      ${blocks ? `<div class="blocks">${blocks}</div>` : '<div class="empty">这份试卷还没有题目。<div class="acts"><button data-act="goBank">去题库选题</button></div></div>'}
     </section>
     <section>
       <div class="toolbar">
-        <div class="seg edition-tabs" role="group" aria-label="选择输出版本">${Object.entries(outputModes).map(([key, value]) => `<button data-act="mode" data-m="${key}" aria-pressed="${ui.mode === key}" class="${ui.mode === key ? 'on' : ''}">${value.label}</button>`).join('')}</div>
+        <div class="seg" role="group" aria-label="选择输出版本">${Object.entries(outputModes).map(([key, value]) => `<button data-act="mode" data-m="${key}" aria-pressed="${ui.mode === key}" class="${ui.mode === key ? 'on' : ''}">${value.label}</button>`).join('')}</div>
+        <div class="acts">${board ? '<button data-act="boardSave">导出展示板 HTML</button>' : ''}<button data-act="print">打印 / 存 PDF</button><button class="${board ? '' : 'pri'}" data-act="word">导出 Word</button>${board ? '<button class="pri" data-act="boardOpen">开始投屏</button>' : ''}</div>
         <p class="edition-hint">${outputModes[ui.mode].hint}</p>
-        ${ui.mode === 'board' ? '<button class="pri" data-act="boardOpen">开始投屏</button><button data-act="boardSave">导出展示板 HTML</button>' : ''}
-        <button class="${ui.mode === 'board' ? '' : 'pri'}" data-act="word">导出 Word</button>
-        <button data-act="print">打印 / 另存 PDF</button>
       </div>
-      <div class="preview doc">${paperHTML(p, ui.mode)}</div>
+      <div class="desk"><div class="preview doc">${paperHTML(p, ui.mode)}</div></div>
     </section></div>`;
 }
 
@@ -24605,25 +25032,25 @@ async function commitExamEntries() {
 
 function viewData() {
   const days = DB.lastBackupAt ? Math.floor((Date.now() - DB.lastBackupAt) / 864e5) : null;
-  return `
+  return `<div class="bank-title"><h2>本地数据</h2></div>
   <div class="box" id="exam-review">${examReviewPanel()}</div>
-  <div class="box"><h2>现在的保存状态</h2>
-    <p>${lsOK ? '✅ 题库会在每次修改后<b>自动保存在这台电脑的浏览器里</b>，关掉再双击打开，内容还在。' : '❌ 当前浏览器不允许保存，请换用 Chrome 或 Edge 打开，并立即导出备份。'}</p>
-    <p>${fileHandle ? (fileOK ? `✅ 同时会自动写入数据文件 <b>${esc(fileHandle.name)}</b>。` : `⚠️ 已链接数据文件 <b>${esc(fileHandle.name)}</b>，但这次还没授权写入。<button class="small pri" data-act="resumeFile">继续同步</button>`) : '⚪ 还没有链接数据文件。'}</p>
-    <p>上次导出备份：${days === null ? '<b style="color:var(--warn)">从未备份</b>' : days === 0 ? '今天' : days + ' 天前'}</p>
+  <div class="box"><h2>保存状态</h2>
+    <p class="state ${lsOK ? 'good' : 'bad'}">${lsOK ? '<span>每次修改后自动保存在这台电脑的浏览器里，关掉再打开，内容还在。</span>' : '当前浏览器不允许保存，请换用 Chrome 或 Edge 打开，并立即导出备份。'}</p>
+    <div class="state ${fileHandle ? (fileOK ? 'good' : 'warn') : ''}" style="margin-bottom:12px">${fileHandle ? (fileOK ? `<span>同时自动写入数据文件 <b>${esc(fileHandle.name)}</b>。</span>` : `<span>已链接数据文件 <b>${esc(fileHandle.name)}</b>，这次还没授权写入。</span><button class="small pri" data-act="resumeFile">继续同步</button>`) : '还没有链接数据文件。'}</div>
+    <p class="state ${days === null || days > 30 ? 'warn' : 'good'}">${days === null ? '从未导出过备份。' : `上次导出备份：${days === 0 ? '今天' : days + ' 天前'}`}</p>
   </div>
   <div class="box"><h2>链接本地数据文件</h2>
     ${canFS ? `<p>在电脑上建一个 <code>语文题库数据.json</code> 文件（建议和本 HTML 放在同一个文件夹），以后每次修改都会自动写进去。即使浏览器数据被清理，题目也在这个文件里。</p>
-      <p><button class="pri" data-act="linkNew">保存到数据文件</button> <button data-act="linkOpen">打开已有数据文件</button> ${fileHandle ? '<button class="danger" data-act="unlink">断开链接</button>' : ''}</p>
-      <p class="hint">每次重新打开本页面时，浏览器可能会在顶部问一下是否继续使用该文件，点“继续同步”即可。</p>`
-      : `<p>当前浏览器不支持这个功能（需要 Chrome 或 Edge）。题库仍会自动保存在浏览器里，请定期用下面的“导出备份”。</p>`}
+      <p><button data-act="linkNew">保存到数据文件</button> <button data-act="linkOpen">打开已有数据文件</button> ${fileHandle ? '<button class="danger" data-act="unlink">断开链接</button>' : ''}</p>
+      <p class="hint">每次重新打开本页面时，浏览器可能会在顶部问一下是否继续使用该文件，点「继续同步」即可。</p>`
+      : `<p>当前浏览器不支持这个功能（需要 Chrome 或 Edge）。题库仍会自动保存在浏览器里，请定期用下面的「导出备份」。</p>`}
   </div>
   <div class="box"><h2>备份与恢复</h2>
-    <p>备份包含所有题目、试卷和选题顺序。恢复会替换当前资料库，合并会保留已有内容。</p>
-    <p><button class="pri" data-act="backup">导出备份（JSON）</button> <button data-act="restore">恢复完整备份</button> <button data-act="mergeJSON">合并题目与试卷</button></p>
+    <p>备份包含所有题目、试卷、选题顺序和组卷记录。恢复会替换当前资料库，合并会保留已有内容。</p>
+    <p><button data-act="backup">导出备份（JSON）</button> <button data-act="restore">恢复完整备份</button> <button data-act="mergeJSON">合并题目与试卷</button></p>
   </div>
   <div class="box"><h2>批量导入题目</h2>
-    <p>把题目按下面的格式粘贴进来（每道题之间用一行 <code>===</code> 分开），先“检查”，确认无误后“导入”。也可以导入 .txt 文件。阅读、语用和默写可用【题型】【材料】【小题】【题干】【答案】【解析】录入，共用材料只写一次。</p>
+    <p>把题目按下面的格式粘贴进来（每道题之间用一行 <code>===</code> 分开），先「检查」，确认无误后「导入」。也可以导入 .txt 文件。阅读、语用和默写可用【题型】【材料】【小题】【题干】【答案】【解析】录入，共用材料只写一次。</p>
     <textarea id="importText" rows="14" placeholder="在这里粘贴题目……">${esc(ui.pending ? ui.pending.src : '')}</textarea>
     <p><button data-act="tpl">填入格式示例</button> <button data-act="importTxt">读取 .txt 文件</button> <button data-act="parse">检查</button>
        <button class="pri" data-act="doImport" ${ui.pending && ui.pending.questions.length ? '' : 'disabled'}>导入 ${ui.pending ? ui.pending.questions.length : 0} 道题</button></p>
@@ -24632,7 +25059,9 @@ function viewData() {
 }
 
 function viewHelp() {
-  return `<div class="box"><h2>导入本地试卷</h2><p>将原卷和配套答案一起拖到「我的题库」或「本地数据」，也可以选择 PDF、DOCX 文件或文件夹。资料库会按卷名配对并识别各题组，在「提取范围」可指定要收录的题型。未能配对的试卷可在本批处理结果中补选文件或指定对应的答案。纯扫描的新卷请先做中文文字识别，再拖入含文字层的 PDF。可对照原卷与答案文件核对、校订草稿，勾选后确认入库。仅收录有对应答案、解析及其出处的小题。已有题组可补入后来取得完整答案与解析的小题，已入库的小题保留教师的修改。</p></div><div class="box"><h2>录入与找题</h2><p>新建题目时先选择题型。现代文、文言文、语用和默写均可在一份材料下录入多道小题。诗歌比较阅读可以添加多首诗。每道小题可分别填写选项、分值、答案、解析和考点。作文可以分别填写材料、要求、参考立意、审题分析和范文。</p><p>可组合考点、年份和地区筛选，或用空格分开多个关键词。搜索范围包含答案和解析。点「展开题目」选取小题。</p></div>
+  return `<div class="bank-title"><h2>使用说明</h2></div><div class="box"><h2>自动组卷</h2><p>点「自动组卷」，填好每种题型要几组，就会从题库里随机抽题，组成一份试卷。数量可以按「整组材料」算，一组带上它的全部小题，也可以按「单道小题」算。题库数量不够时会全部选入并提示。</p><p>抽好后，在「组卷与导出」里可以点「换一套」重抽整份，或点题目旁的换题按钮只换那一题，也可以继续手动增删。</p></div>
+    <div class="box"><h2>组卷记录</h2><p>题目选入哪份试卷，就记一次「组过」，并记下日期。同一份试卷只算一次，从试卷里移出就撤销。展开题目可以看到它进过哪些试卷，左侧「组卷记录」可以只看没组过的题。</p><p>删除试卷时可以选择留下记录。升级前的旧试卷按试卷新建的日期补记。</p></div>
+    <div class="box"><h2>导入本地试卷</h2><p>将原卷和配套答案一起拖到「我的题库」或「本地数据」，也可以选择 PDF、DOCX 文件或文件夹。资料库会按卷名配对并识别各题组，在「提取范围」可指定要收录的题型。未能配对的试卷可在本批处理结果中补选文件或指定对应的答案。纯扫描的新卷请先做中文文字识别，再拖入含文字层的 PDF。可对照原卷与答案文件核对、校订草稿，勾选后确认入库。仅收录有对应答案、解析及其出处的小题。已有题组可补入后来取得完整答案与解析的小题，已入库的小题保留教师的修改。</p></div><div class="box"><h2>录入与找题</h2><p>新建题目时先选择题型。现代文、文言文、语用和默写均可在一份材料下录入多道小题。诗歌比较阅读可以添加多首诗。每道小题可分别填写选项、分值、答案、解析和考点。作文可以分别填写材料、要求、参考立意、审题分析和范文。</p><p>可组合考点、年份、地区和组卷记录筛选，或用空格分开多个关键词。搜索范围包含答案和解析。点「展开」选取小题。</p></div>
     <div class="box"><h2>同一套题的四种用法</h2><p>在「组卷与导出」调整题块和小题顺序，确认后按需要切换版本。只要试卷顺序相同，四份文件中的题号就一致。</p>
     <ul><li>学生版保留材料、题目和作答位置，适合课前发放。</li><li>答案解析版按相同题号提供答案和解析，方便课后核对。作文提供参考立意与审题分析。</li><li>课堂展示板用于投屏，展示题目和答案。可在课堂上切换题目或显示、隐藏答案，也可导出单独的展示板 HTML。</li><li>教师版同时保留题面、参考答案和解析，作文还可附录入的范文。</li></ul>
     <p>四种版本都可导出 Word 或通过浏览器打印为 PDF。多套试卷可分别命名、复制，在组卷页切换。</p></div>
@@ -24715,9 +25144,17 @@ document.addEventListener('click', e => {
       document.getElementById('bankList').querySelectorAll('[data-act=openQuestion]').forEach(btn => { if(btn.dataset.q === id) btn.focus({preventScroll:true}); });
       return;
     }
+    case 'used': ui.used = b.dataset.v; return renderBankList();
+    case 'moreTags': ui.moreTags = !ui.moreTags; return renderBankList();
+    case 'autoOpen': return openAuto();
+    case 'autoStep': return stepAuto(b.dataset.t, +b.dataset.n);
+    case 'autoAgain': return rerollPaper();
+    case 'pSwap': return swapBlock(i);
+    case 'panelClose': return closePanel();
+    case 'goBank': ui.view = 'bank'; render(); return window.scrollTo(0, 0);
     case 'type': ui.type = b.dataset.t; ui.tags = []; if(TYPES[ui.type]) $('#newQuestionType').value=ui.type; return renderBankList();
     case 'tag': { const t = b.dataset.tag; ui.tags = ui.tags.includes(t) ? ui.tags.filter(x => x !== t) : [...ui.tags, t]; return renderBankList(); }
-    case 'clearFilter': ui = Object.assign(ui, {type: 'all', tags: [], kw: '', year: '', region: ''}); return render();
+    case 'clearFilter': ui = Object.assign(ui, {type: 'all', tags: [], kw: '', year: '', region: '', used: ''}); return render();
     case 'newFromType': return openEditor(normalizeQ(TYPES[$('#newQuestionType').value].blank()));
     case 'new': return openEditor(normalizeQ(TYPES[b.dataset.t].blank()));
     case 'edit': return openEditor(getQ(b.dataset.q));
@@ -24740,12 +25177,9 @@ document.addEventListener('click', e => {
     case 'sDown': swap(p.blocks[i].subs, j, j + 1); break;
     case 'sDel': p.blocks[i].subs.splice(j, 1); if (!p.blocks[i].subs.length) p.blocks.splice(i, 1); break;
     case 'newPaper': { const np = newPaper('新试卷'); DB.papers.push(np); DB.currentPaperId = np.id; break; }
-    case 'dupPaper': { const np = clone(p); np.id = uid(); np.name += '（副本）'; DB.papers.push(np); DB.currentPaperId = np.id; break; }
-    case 'delPaper': {
-      if (!confirm(`删除试卷“${p.name}”？（题库里的题目不受影响）`)) return;
-      DB.papers = DB.papers.filter(x => x !== p); if (!DB.papers.length) DB.papers.push(newPaper());
-      DB.currentPaperId = DB.papers[0].id; break;
-    }
+    case 'dupPaper': { const np = clone(p); np.id = uid(); np.name += '（副本）'; np.added = {}; DB.papers.push(np); DB.currentPaperId = np.id; break; }
+    case 'delPaper': return askDeletePaper(p);
+    case 'delPaperNow': deletePaper(p, !!b.dataset.keep); closePanel(); break;
     case 'boardOpen': return presentBoard();
     case 'boardSave': return exportBoard();
     case 'mode': ui.mode = b.dataset.m; return render();
@@ -24797,12 +25231,16 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'kw') { ui.kw = t.value.trim(); return renderBankList(); }
+  if (t.dataset.auto) { autoSpec.counts[t.dataset.auto] = Math.max(0, Math.min(99, Math.floor(+t.value) || 0)); return refreshAutoNotes(); }
   if (t.dataset.act === 'pName') { curPaper().name = t.value; touch(); const o = document.querySelector('[data-act=pickPaper] option:checked'); if (o) o.textContent = `${t.value}（${countPaperItems(curPaper())}题）`; refreshPreview(); }
   if (t.dataset.act === 'pSub') { curPaper().subtitle = t.value; touch(); refreshPreview(); }
 });
 document.addEventListener('change', e => {
   const t = e.target, a = t.dataset.act;
   if (a==='dropType') return dropSetType(t);
+  if (t.dataset.auto) { t.value = autoSpec.counts[t.dataset.auto]; return; }
+  if (t.name==='autoUnit') { autoSpec.unit=t.value; return refreshAutoNotes(); }
+  if (t.name==='autoPick') { autoSpec.pick=t.value; return refreshAutoNotes(); }
   if (t.dataset.dropInput!==undefined) return dropSubmitFiles(t.files,{append:t.dataset.extend==='1'});
   if (a === 'examPick' && examReview) {
     const q=examReview.questions.find(item=>item.id===t.value);
@@ -24815,6 +25253,8 @@ document.addEventListener('change', e => {
   if (a === 'showAns') { ui.showAns = t.checked; renderBankList(); }
   if (a === 'pickPaper') { DB.currentPaperId = t.value; touch(); render(); }
 });
+document.addEventListener('submit', e => { if (e.target.id === 'autoForm') { e.preventDefault(); createAutoPaper(); } });
+$('#panel').addEventListener('click', e => { if (e.target.id === 'panel') closePanel(); }); // 点遮罩关闭
 function refreshPreview() { const pv = document.querySelector('.preview'); if (pv) pv.innerHTML = paperHTML(curPaper(), ui.mode); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && draft && confirm('放弃这次修改？')) closeEditor(); });
 
