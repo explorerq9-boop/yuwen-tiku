@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拾题 · 试卷导入预览</title>
+<style>
+:root{color-scheme:light;color:#252b27;background:#f5f3eb;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;line-height:1.6}*{box-sizing:border-box}
+body{margin:0}header{background:#233c31;color:white}header div,main{width:min(920px,calc(100% - 36px));margin:auto}header div{padding:14px 0;font-family:"Songti SC",serif;font-weight:bold}
+main{padding:35px 0 60px}h1,h2,h3{font-family:"Songti SC",STSong,serif;line-height:1.35}h1{font-size:clamp(30px,5vw,45px);margin:0 0 8px}h2{margin:0;font-size:23px}h3{font-size:19px;margin:8px 0}
+p{margin:.45em 0}.intro{color:#565b53}.toolbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:20px 0 0}button{font:inherit;cursor:pointer}.primary{background:#28543d;color:#fff;padding:8px 16px;border-radius:5px;border:1px solid #28543d;font-weight:600}button:disabled{opacity:.5;cursor:default}a{color:#25573f;text-underline-offset:3px}
+.fallback{margin:12px 0 24px;color:#525951;font-size:14px}.bar{margin-top:28px;padding-bottom:9px;border-bottom:1px solid #b6bdad}.paper{padding:19px 22px;margin:14px 0;background:#fffcf5;border:1px solid #d5d6c9;border-radius:8px}.paper-head{display:flex;gap:10px;align-items:start;justify-content:space-between}.paper-head h2{font-size:21px}.count{color:#34553e;font-size:14px;white-space:nowrap}
+.orig{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;overflow-wrap:anywhere}.orig a{word-break:break-all}.notice{color:#73542b;font-size:14px}.source-notes{margin:8px 0;padding-left:1.3em;color:#605a49;font-size:14px}.q{border-top:1px solid #dddcd1;margin-top:14px;padding-top:10px}summary{cursor:pointer;color:#294b35}summary:hover{text-decoration:underline}.q>summary{font-size:17px;font-weight:650}.field{margin:10px 0}.field b{display:block;color:#545e50;font-size:13px}.value{white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Songti SC",STSong,serif}.poem,.material{font-family:"Kaiti SC",STKaiti,KaiTi,serif}
+.skipped{margin-top:12px;font-size:14px}.skipped summary{color:#705635}.skipped a{margin-left:4px}.sub{border-left:2px solid #bbc7b6;padding-left:14px;margin:17px 0}.sub h4{margin:0;font-weight:650}#msg{color:#40563f;font-size:14px;min-height:1.5em}
+@media(max-width:600px){main{padding-top:22px}.paper{padding:14px}.paper-head{display:block}.count{display:block}.toolbar{gap:9px}}
+</style></head><body><header><div>拾题 · 本地备课资料库</div></header><main>
+<h1>试卷导入预览</h1><p class="intro" id="intro"></p>
+<div class="toolbar"><button type="button" class="primary" id="send">到题库核对并选择入库</button><a id="json" href="待审试题.json" download>保存待审 JSON</a></div>
+<p id="msg" role="status" aria-live="polite"></p><details class="fallback"><summary>需要手动打开待审文件？</summary><p>在平时使用的浏览器中打开<a id="bank" target="_blank" rel="noopener">本地题库</a>，进入「本地数据」，点「选择待审 JSON」，选取与这份预览同目录的「待审试题.json」。核对后勾选所需题目即可。</p></details>
+<h2 class="bar">本批试卷</h2><div id="papers"></div>
+</main><script>
+'use strict';
+const bankURL=/*BANK_URL*/, nonce=/*SESSION*/, packet=/*DATA*/;
+const $=id=>document.getElementById(id);
+const escapeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const field=(label,s,cls='')=>s?'<div class="field"><b>'+escapeText(label)+'</b><div class="value '+cls+'">'+escapeText(s)+'</div></div>':'';
+function source(label,path,loc=''){
+  if(!path || !path.startsWith('/') || path.startsWith('//'))return '';
+  const page=/第\s*(\d+)/.exec(loc);
+  const url='file://'+path.split('/').map(encodeURIComponent).join('/')+(/\.pdf$/i.test(path)&&page?'#page='+Number(page[1]):'');
+  return '<a href="'+escapeText(url)+'" target="_blank" rel="noopener">'+escapeText(label+(loc?' · '+loc:''))+'</a>';
+}
+function sources(m){return '<div class="orig">'+source('原卷',m.questionFile,m.questionLocator)+source('答案文件',m.answerFile,m.answerLocator)+'</div>'}
+function notices(items){return items?.length?'<ul class="source-notes">'+items.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ul>':''}
+const labels={poetry:'古代诗歌',essay:'作文',...packet.typeLabels};
+function title(q){
+ const name=q.type==='poetry'?q.poems.map(p=>p.title?'《'+p.title+'》':'诗歌').join('、'):q.title||labels[q.type]||q.type;
+ return name.includes('原第')?name:name+' · 原第 '+q.meta.number+' 题';
+}
+function contents(q){
+ let html=sources(q.meta)+notices(q.reviewWarnings);
+ if(q.subs){
+  if(q.type==='poetry')html+=q.poems.map(p=>field([p.title,p.dynasty,p.author].filter(Boolean).join('　'),p.text,'poem')).join('');
+  else html+=field('共用材料',q.material);
+  html+=field('注释',q.notes);
+  html+=q.subs.map(s=>{
+   const links='<div class="orig">'+source('小题出处',s.questionFile||q.meta.questionFile,s.questionLocator)+source('答案与解析出处',s.answerFile||q.meta.answerFile,s.answerLocator)+'</div>';
+   return '<section class="sub"><h4>第 '+escapeText(s.number)+' 题'+(s.score?'（'+escapeText(s.score)+' 分）':'')+'</h4>'+links+field('题干',s.stem)+field('选项',s.options.map((o,i)=>String.fromCharCode(65+i)+'．'+o).join('\n'))+field('答案',s.answer)+field('解析',s.analysis)+'</section>';
+  }).join('');
+ }else html+=field('作文材料',q.material,'material')+field('写作任务',q.task)+field('要求',q.requirements)+field('参考立意',q.ideas)+field('审题分析',q.analysis)+field('范文',q.sample);
+ return html;
+}
+function exclusions(f){
+ if(!f.excluded?.length)return '';
+ const rows=f.excluded.map(item=>{
+  const kind=labels[item.type]||'试题';
+  const label=kind+(item.number?'第 '+item.number+' 题':'');
+  const location=item.questionLocator?source('查看原题',f.questionFile,item.questionLocator):'';
+  return '<li>'+escapeText(label)+' · '+escapeText(item.reasons.join('、'))+' '+location+'</li>';
+ });
+ return '<details class="skipped"><summary>已跳过 '+rows.length+' 道，查看原因</summary><ul class="source-notes">'+rows.join('')+'</ul></details>';
+}
+function recordForFile(id,f){
+ const q=byId.get(id);
+ const ids=f.eligibleSubIds?.[id];
+ if(!q || !q.subs || !ids)return q;
+ const subs=q.subs.filter(s=>ids.includes(s.id));
+ return {...q,subs,meta:{...q.meta,questionFile:f.questionFile||q.meta.questionFile,number:subs.map(s=>s.number).join('、')}};
+}
+function paperCard(f,index){
+ const sourcesForFile=f.ids.length?'':'<div class="orig">'+source('打开原文件',f.questionFile)+source('打开答案文件',f.answerFile)+'</div>';
+ const questions=f.ids.map(id=>recordForFile(id,f)).filter(Boolean).map(q=>'<details class="q" data-file="'+index+'" data-id="'+escapeText(q.id)+'"><summary>'+escapeText(title(q))+'</summary><div></div></details>');
+ return '<article class="paper"><div class="paper-head"><h2>'+escapeText(f.title)+'</h2><span class="count">'+escapeText(f.status)+'</span></div>'+sourcesForFile+notices(f.notes)+questions.join('')+exclusions(f)+'</article>';
+}
+const byId=new Map(packet.questions.map(q=>[q.id,q]));
+const counts=new Map();
+for(const q of packet.questions)counts.set(q.type,(counts.get(q.type)||0)+(q.subs?q.subs.length:1));
+const skipped=packet.files.reduce((sum,f)=>sum+(f.excluded?.length||0),0);
+$('bank').href=bankURL;
+const summary=Array.from(counts,([t,n])=>(labels[t]||t)+' '+n+' 道').join('、');
+$('intro').textContent='共处理 '+packet.files.length+' 组文件。'+(summary?'可供入库的题目有'+summary+'。':'本批暂无可入库的题目。')+(skipped?'另有 '+skipped+' 道未找到可核对的完整答案和解析，已跳过。':'');
+$('send').disabled=!packet.questions.length;
+$('papers').innerHTML=packet.files.map(paperCard).join('') || '<p>此目录未发现支持的试卷文件。</p>';
+document.querySelectorAll('.q').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.lastElementChild.hasChildNodes())d.lastElementChild.innerHTML=contents(recordForFile(d.dataset.id,packet.files[Number(d.dataset.file)]))}));
+let child=null,timer;
+$('send').onclick=()=>{
+ child=window.open(bankURL+'#exam-review='+nonce,'_blank');
+ $('msg').textContent=child?'正在打开本地题库…':'浏览器阻止了新窗口，可展开下方说明手动选择待审文件。';
+ clearTimeout(timer);
+ if(child)timer=setTimeout(()=>{$('msg').textContent='如题库尚未显示待审题目，请在题库的「本地数据」中选择本批待审 JSON。'},3200);
+};
+window.addEventListener('message',e=>{
+ if(!child||e.source!==child||!['null','file://'].includes(e.origin)||e.data?.nonce!==nonce)return;
+ if(e.data.action==='shiti-exam-ready')child.postMessage({action:'shiti-exam-packet',nonce,packet},'*');
+ if(e.data.action==='shiti-exam-ack'){clearTimeout(timer);$('msg').textContent=e.data.accepted?'题库已打开本批草稿，可以逐题校订和勾选。':'题库未载入草稿，可手动选择待审 JSON。';}
+});
+</script></body></html>

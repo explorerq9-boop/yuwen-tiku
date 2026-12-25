@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+.env
+.env.*
+*.pdf
+*.doc
+*.docx
+*.json
+*.zip
+试导示例/
+待审结果/
+试导预览.html
